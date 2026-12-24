@@ -15,12 +15,16 @@
     --ink: #111111;
     --grey: #777777;
     --line: #eeeeee;
+    --panel: rgba(255,255,255,.92);
+    --shadow: 0 18px 45px rgba(0,0,0,.10),0 3px 12px rgba(0,0,0,.06);
   }
   html.dark {
     --bg: #0d0d0d;
     --ink: #e8e8e8;
     --grey: #999999;
     --line: #262626;
+    --panel: rgba(22,22,22,.94);
+    --shadow: 0 18px 45px rgba(0,0,0,.45);
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -49,31 +53,69 @@
     letter-spacing: -0.01em;
   }
   .main-menu {
+    position: relative;
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
     margin-bottom: 28px;
+    z-index: 20;
   }
-  .projects-btn {
+  .menu-btn {
     display: inline-flex;
     align-items: center;
-    min-height: 36px;
-    padding: 7px 14px;
+    gap: 7px;
+    min-height: 38px;
+    padding: 8px 15px;
     border: 1px solid var(--line);
     border-radius: 999px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
     font-size: 14px;
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
-    transition: border-color .2s ease, background .2s ease;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color .2s ease, transform .2s ease;
   }
-  .projects-btn:hover {
-    text-decoration: none;
-    border-color: var(--grey);
+  .menu-btn:hover { border-color: var(--grey); }
+  .menu-btn:active { transform: scale(.97); }
+  .menu-btn:focus-visible { outline: 2px solid var(--grey); outline-offset: 3px; }
+  .menu-btn svg { display: block; transition: transform .25s ease; }
+  .menu-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .menu-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 178px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(.98);
+    transform-origin: top right;
+    transition: opacity .2s ease, transform .2s ease, visibility .2s;
   }
-  .projects-btn:focus-visible {
-    outline: 2px solid var(--grey);
-    outline-offset: 3px;
+  .menu-panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+  .menu-panel a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .menu-panel a:hover, .menu-panel a:focus-visible { text-decoration: none; background: var(--line); outline: none; }
+  .menu-panel .arrow { color: var(--grey); }
+  @media (prefers-reduced-motion: reduce) {
+    .menu-btn, .menu-btn svg, .menu-panel { transition: none; }
   }
   .moon {
     flex: 0 0 auto;
@@ -138,8 +180,11 @@
 <body>
   <div class="wrap">
     <nav class="main-menu" aria-label="main menu">
-      <a class="projects-btn" href="/projects/">projects</a>
-      <a class="projects-btn" href="/addon/">add-on</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel">menu <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+      <div class="menu-panel" id="menuPanel" role="menu">
+        <a href="/projects/" role="menuitem">projects <span class="arrow">&#8599;</span></a>
+        <a href="/addon/" role="menuitem">add-on <span class="arrow">&#8599;</span></a>
+      </div>
     </nav>
     <div class="head-row">
       <h1>&#128075;&#127997; hey, i'm saurabh!</h1>
@@ -182,6 +227,22 @@
     try {
       if (localStorage.getItem('qzz-theme') === 'dark') root.classList.add('dark');
     } catch (e) {}
+    var menuBtn = document.getElementById('menuBtn');
+    var menuPanel = document.getElementById('menuPanel');
+    function setMenu(open) {
+      menuPanel.classList.toggle('open', open);
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    menuBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setMenu(!menuPanel.classList.contains('open'));
+    });
+    document.addEventListener('click', function (e) {
+      if (!menuPanel.contains(e.target)) setMenu(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { setMenu(false); menuBtn.focus(); }
+    });
     document.getElementById('themeToggle').addEventListener('click', function () {
       var dark = root.classList.toggle('dark');
       try { localStorage.setItem('qzz-theme', dark ? 'dark' : 'light'); } catch (e) {}
