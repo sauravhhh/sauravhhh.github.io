@@ -34,7 +34,7 @@
   .wrap {
     max-width: 560px;
     margin: 0 auto;
-    padding: 120px 24px 60px;
+    padding: 56px 24px 60px;
   }
   .head-row {
     display: flex;
@@ -47,6 +47,32 @@
     font-weight: 700;
     line-height: 1.3;
     letter-spacing: -0.01em;
+  }
+  .main-menu {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 28px;
+  }
+  .projects-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 7px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .projects-btn:hover {
+    text-decoration: none;
+    border-color: var(--grey);
+  }
+  .projects-btn:focus-visible {
+    outline: 2px solid var(--grey);
+    outline-offset: 3px;
   }
   .moon {
     flex: 0 0 auto;
@@ -100,7 +126,7 @@
     color: var(--grey);
   }
   @media (max-width: 480px) {
-    .wrap { padding-top: 90px; }
+    .wrap { padding-top: 26px; }
     h1 { font-size: 26px; }
     section { margin-top: 64px; }
   }
@@ -109,6 +135,9 @@
 </head>
 <body>
   <div class="wrap">
+    <nav class="main-menu" aria-label="main menu">
+      <a class="projects-btn" href="/projects/">projects</a>
+    </nav>
     <div class="head-row">
       <h1>&#128075;&#127997; hey, i'm saurabh!</h1>
       <button class="moon" id="themeToggle" aria-label="toggle dark mode" title="toggle dark mode">
