@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 — Saurabh</title>
+<meta name="description" content="Page not found — Saurabh.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico?v=3" sizes="any">
+<link rel="icon" href="/logo.svg?v=3" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<meta name="theme-color" content="#ffffff">
+<style>
+  :root{
+    --bg:#fbfaf8; --ink:#151312; --grey:#7a7470; --line:#ece7e2;
+    --card:rgba(255,255,255,.72); --card-hover:#ffffff;
+    --shadow:0 10px 34px rgba(60,40,25,.07),0 2px 8px rgba(60,40,25,.05);
+    --shadow-hover:0 18px 44px rgba(60,40,25,.12),0 4px 14px rgba(60,40,25,.07);
+    --accent:#ff6b35; --accent2:#e12d39;
+  }
+  html.dark{
+    --bg:#0d0c0b; --ink:#f0ece8; --grey:#a39a94; --line:#292524;
+    --card:rgba(255,255,255,.045); --card-hover:rgba(255,255,255,.08);
+    --shadow:0 10px 34px rgba(0,0,0,.35);
+    --shadow-hover:0 18px 44px rgba(0,0,0,.5);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+    min-height:100svh; display:flex; flex-direction:column;
+    transition:background .3s ease,color .3s ease;
+  }
+  /* soft warm aura, same as projects / add-on */
+  body::before,body::after{
+    content:""; position:fixed; border-radius:50%; pointer-events:none; z-index:0;
+    filter:blur(70px); opacity:.55;
+  }
+  body::before{
+    width:420px;height:420px; top:-180px; right:-120px;
+    background:radial-gradient(circle at 35% 35%,rgba(255,107,53,.34),rgba(225,45,57,.10) 62%,transparent 72%);
+    animation:drift 14s ease-in-out infinite alternate;
+  }
+  body::after{
+    width:360px;height:360px; bottom:-190px; left:-140px;
+    background:radial-gradient(circle at 60% 40%,rgba(255,183,94,.30),rgba(255,107,53,.08) 62%,transparent 72%);
+    animation:drift 18s ease-in-out infinite alternate-reverse;
+  }
+  html.dark body::before,html.dark body::after{opacity:.28}
+  @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-26px,20px) scale(1.07)}}
+  @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+  @keyframes grad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+  .wrap{
+    position:relative; z-index:1; width:100%; max-width:640px;
+    margin:auto; padding:56px 22px 48px; text-align:center;
+  }
+  .logo{
+    width:64px; height:64px; border-radius:18px; display:block; margin:0 auto;
+    box-shadow:var(--shadow);
+    animation:rise .7s cubic-bezier(.22,.8,.3,1) both, floaty 5s ease-in-out 1s infinite;
+  }
+  .code{
+    margin-top:30px;
+    font-size:clamp(96px,26vw,160px); font-weight:800; line-height:1;
+    letter-spacing:-0.04em;
+    background:linear-gradient(120deg,var(--accent),var(--accent2),#ffb35e,var(--accent));
+    background-size:220% 220%;
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    animation:rise .7s cubic-bezier(.22,.8,.3,1) .08s both, grad 7s ease infinite;
+  }
+  h1{
+    margin-top:10px; font-size:26px; font-weight:700; letter-spacing:-0.01em;
+    animation:rise .7s cubic-bezier(.22,.8,.3,1) .16s both;
+  }
+  .sub{
+    margin:10px auto 0; max-width:400px; font-size:17px; color:var(--grey);
+    animation:rise .7s cubic-bezier(.22,.8,.3,1) .24s both;
+  }
+  .btns{
+    margin-top:36px; display:flex; flex-wrap:wrap; gap:12px; justify-content:center;
+    animation:rise .7s cubic-bezier(.22,.8,.3,1) .32s both;
+  }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    min-height:52px; padding:13px 24px; border-radius:999px;
+    font-size:16px; font-weight:600; text-decoration:none;
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .2s ease, box-shadow .25s ease, background .2s ease, border-color .2s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+  .btn .arrow{font-size:14px; transition:transform .25s ease}
+  .btn:hover .arrow{transform:translate(3px,-3px)}
+  .btn-primary{
+    color:#ffffff; border:1px solid transparent;
+    background:linear-gradient(120deg,var(--accent),var(--accent2));
+    box-shadow:0 12px 30px rgba(225,45,57,.28);
+  }
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 18px 38px rgba(225,45,57,.34)}
+  .btn-ghost{
+    color:var(--ink); border:1px solid var(--line); background:var(--card);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:var(--shadow);
+  }
+  .btn-ghost:hover{transform:translateY(-2px); background:var(--card-hover); box-shadow:var(--shadow-hover)}
+  footer{
+    position:relative; z-index:1; text-align:center;
+    padding:0 22px max(26px, env(safe-area-inset-bottom));
+    font-size:14px; color:var(--grey);
+    animation:rise .7s cubic-bezier(.22,.8,.3,1) .42s both;
+  }
+  @media (max-width:480px){
+    .wrap{padding-top:40px}
+    h1{font-size:23px}
+    .btn{min-height:50px; padding:12px 20px; font-size:15px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    body::before,body::after,.logo,.code,h1,.sub,.btns,footer{animation:none !important}
+    .btn{transition:none}
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <img class="logo" src="/logo.svg?v=3" alt="" width="64" height="64">
+    <div class="code" aria-hidden="true">404</div>
+    <h1>page not found</h1>
+    <p class="sub">this page does not exist, or it has moved somewhere else.</p>
+    <nav class="btns" aria-label="404">
+      <a class="btn btn-primary" href="/">home <span class="arrow">&#8599;</span></a>
+      <a class="btn btn-ghost" href="/projects/">projects <span class="arrow">&#8599;</span></a>
+      <a class="btn btn-ghost" href="/addon/">add-on <span class="arrow">&#8599;</span></a>
+    </nav>
+  </main>
+  <footer>2026 &copy; Saurabh</footer>
+<script>
+  (function () {
+    try {
+      if (localStorage.getItem('qzz-theme') === 'dark') document.documentElement.classList.add('dark');
+    } catch (e) {}
+  })();
+</script>
+</body>
+</html>
