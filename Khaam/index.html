@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khaam — Order Food in Assam</title>
+<meta name="description" content="Khaam is a local food ordering service for Assam. Order fresh meals from nearby kitchens and restaurants, pay by UPI or cash, and track delivery live.">
+<meta name="theme-color" content="#063d27">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website"><meta property="og:title" content="Khaam — Order Food in Assam"><meta property="og:description" content="Order fresh local food, pay UPI or COD, track delivery live."><meta property="og:site_name" content="Khaam">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Khaam — Order Food in Assam"><meta name="twitter:description" content="Hot, fresh food delivered near you in Assam.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FoodEstablishment","name":"Khaam","servesCuisine":"Assamese","areaServed":"Assam, India","email":"mail@sauravhhh.com"}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230a7a45'/%3E%3Ctext x='50' y='70' font-size='62' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--green:#0a7a45;--bright:#13a35c;--dark:#063d27;--darker:#042b1b;--mint:#eef8f1;--ink:#10243e;--muted:#5b6b7d;--line:#e2ece5;--orange:#f2762e;--blue:#2878d8}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+/* Header */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.header-in{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.brand{display:flex;align-items:center;gap:11px;font-size:1.45rem;font-weight:800;letter-spacing:-.02em}
+.tile{width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,var(--bright),var(--green));color:#fff;display:grid;place-items:center;font-size:1.45rem;font-weight:800;box-shadow:0 8px 20px rgba(10,122,69,.25);flex:none}
+.tile.orange{background:linear-gradient(145deg,#ff9a4d,var(--orange));box-shadow:0 8px 20px rgba(242,118,46,.25)}
+.tile.blue{background:linear-gradient(145deg,#55a5f2,var(--blue));box-shadow:0 8px 20px rgba(40,120,216,.25)}
+#menuBtn{border:1px solid var(--line);background:#f6f8f7;color:var(--ink);font:inherit;font-weight:650;padding:10px 22px;border-radius:999px;cursor:pointer}
+#menuBtn:active{transform:scale(.98)}
+nav#menu{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 24px 40px rgba(6,61,39,.12);padding:10px 0 18px}
+nav#menu.open{display:block}
+nav#menu a{display:block;padding:13px 20px;font-size:1.12rem;font-weight:600;color:#33465c}
+nav#menu a:hover{color:var(--green)}
+/* Hero */
+.hero{background:radial-gradient(700px 420px at 85% -10%,rgba(19,163,92,.55),transparent 60%),linear-gradient(160deg,#0a5c36,var(--dark) 55%,var(--darker));color:#fff;border-radius:0 0 34px 34px;padding:52px 0 58px}
+.badge{display:inline-block;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);padding:7px 16px;border-radius:999px;font-size:.86rem;font-weight:650;letter-spacing:.01em}
+.hero h1{font-size:clamp(2.15rem,7.2vw,4rem);line-height:1.08;letter-spacing:-.03em;margin:22px 0 16px;max-width:16ch}
+.hero p.lead{color:#d9f0e2;font-size:1.08rem;max-width:58ch}
+.hero-btns{display:grid;gap:13px;margin:30px 0 34px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 24px;border-radius:999px;font-weight:750;font-size:1rem;border:0;cursor:pointer;font-family:inherit;text-align:center}
+.btn-dark{background:#031f13;color:#fff}
+.btn-white{background:#fff;color:var(--dark)}
+.btn-green{background:var(--green);color:#fff;width:100%}
+.btn:active{transform:scale(.99)}
+.preview{background:#fff;color:var(--ink);border-radius:26px;padding:24px;box-shadow:0 28px 60px rgba(0,0,0,.28)}
+.preview-head{display:flex;align-items:center;gap:13px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.preview-head .tile{width:48px;height:48px}
+.preview-head b{display:block;font-size:1.08rem}
+.preview-head small{color:var(--muted)}
+.live{margin-left:auto;background:#e3f6ea;color:var(--green);font-weight:750;font-size:.82rem;padding:6px 14px;border-radius:999px}
+.row{display:flex;gap:15px;padding:18px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0;padding-bottom:4px}
+.icon{width:48px;height:48px;flex:none;border-radius:15px;background:var(--mint);display:grid;place-items:center;color:var(--green)}
+.icon svg{width:24px;height:24px}
+.row b{display:block;margin-bottom:2px}
+.row p{color:var(--muted);font-size:.95rem}
+/* Sections */
+section{padding:66px 0}
+.eyebrow{text-align:center;text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:800;color:var(--green);margin-bottom:12px}
+h2{font-size:clamp(1.8rem,5.4vw,2.6rem);letter-spacing:-.025em;line-height:1.15;text-align:center;max-width:22ch;margin:0 auto 14px}
+.sub{text-align:center;color:var(--muted);max-width:62ch;margin:0 auto 38px}
+.cards{display:grid;gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 14px 34px rgba(16,36,62,.06)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.pill{background:var(--mint);color:var(--green);font-size:.8rem;font-weight:750;padding:6px 13px;border-radius:999px}
+.card h3{font-size:1.28rem;margin-bottom:8px;letter-spacing:-.01em}
+.card p{color:var(--muted)}
+.pkg{margin-top:20px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86rem;color:#8296a9;background:#f7faf8;border:1px solid var(--line);padding:9px 13px;border-radius:11px;overflow-wrap:anywhere}
+.features{background:linear-gradient(180deg,#f4fbf6,#eef8f1)}
+.feature .icon{margin-bottom:17px}
+/* Partner */
+.partner{background:radial-gradient(560px 320px at 90% 0,rgba(19,163,92,.5),transparent 60%),linear-gradient(155deg,#0a5c36,var(--darker));color:#fff;border-radius:30px;padding:42px 26px}
+.partner .eyebrow{text-align:left;color:#9fe3bb}
+.partner h2{text-align:left;margin:0 0 14px}
+.partner p{color:#d9f0e2;max-width:60ch;margin-bottom:28px}
+.partner .btn{width:100%}
+/* Business */
+.biz{display:grid;gap:18px}
+.biz .card h3{margin-bottom:16px}
+.dl{display:grid;gap:13px}
+.dl div{display:grid;gap:1px}
+.dl dt{font-size:.8rem;text-transform:uppercase;letter-spacing:.09em;color:#8296a9;font-weight:700}
+.dl dd{font-weight:650;overflow-wrap:anywhere}
+.dl a,.foot a.mail{color:var(--green)}
+form{display:grid;gap:13px;margin-top:6px}
+label{font-weight:700;font-size:.94rem}
+input[type=email]{width:100%;font:inherit;padding:15px 17px;border:1.5px solid var(--line);border-radius:15px;background:#fbfdfb;color:var(--ink)}
+input[type=email]:focus{outline:2px solid var(--bright);border-color:transparent}
+#formMsg{display:none;background:#e3f6ea;color:var(--dark);border-radius:13px;padding:13px 16px;font-weight:650}
+.legal{padding-top:0}
+.legal .cards{gap:14px}
+.legal .card{padding:22px 26px;box-shadow:none}
+.legal h3{font-size:1.05rem}
+.legal p{font-size:.94rem}
+/* Footer */
+footer{border-top:1px solid var(--line);padding:44px 0 36px;background:#fff}
+.foot-brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.06em;font-size:1.15rem;margin-bottom:18px}
+.foot p{color:var(--muted);font-size:.95rem;margin-bottom:5px}
+.foot-links{display:flex;flex-wrap:wrap;gap:12px 26px;margin:26px 0;font-weight:700;color:#33465c}
+.foot-links a:hover{color:var(--green)}
+.copy{border-top:1px solid var(--line);padding-top:20px;color:#8296a9;font-size:.9rem;display:grid;gap:5px}
+@media(min-width:820px){
+  .hero{padding:76px 0 84px}
+  .hero-btns{grid-template-columns:repeat(2,max-content)}
+  .hero-btns .btn{padding-inline:34px}
+  .cards{grid-template-columns:repeat(3,1fr)}
+  .biz{grid-template-columns:1fr 1fr}
+  .legal .cards{grid-template-columns:repeat(2,1fr)}
+  .partner{padding:56px}
+  .partner .btn{width:auto;padding-inline:36px}
+  .preview{max-width:760px}
+}
+
+/* Order */
+.order-sec{background:#fff}.catbar{display:flex;gap:9px;overflow:auto;padding:4px 2px 14px}.chip{border:1px solid var(--line);background:#f6f8f7;padding:9px 18px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.menu-grid{display:grid;gap:16px}.dish{border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 12px 28px rgba(16,36,62,.05)}.dish .emo{font-size:2.2rem}.dish h3{margin:8px 0 4px}.dish p{color:var(--muted);font-size:.94rem}.dish-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px}.price{font-weight:850;font-size:1.1rem}.add{background:var(--green);color:#fff;border:0;padding:10px 22px;border-radius:999px;font:inherit;font-weight:750;cursor:pointer}.qty{display:flex;align-items:center;gap:12px}.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:1.1rem;cursor:pointer}
+.cartbar{position:fixed;left:14px;right:14px;bottom:14px;z-index:60;background:var(--dark);color:#fff;border-radius:18px;padding:15px 18px;display:none;justify-content:space-between;align-items:center;box-shadow:0 18px 40px rgba(0,0,0,.3)}.cartbar.show{display:flex}.cartbar button{background:#fff;color:var(--dark);border:0;padding:10px 20px;border-radius:999px;font:inherit;font-weight:800;cursor:pointer}
+.panel{border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 14px 34px rgba(16,36,62,.06);margin-top:22px}.panel h3{font-size:1.3rem;margin-bottom:14px}.cline{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.total{font-weight:850;font-size:1.1rem}
+.field{display:grid;gap:7px}.field input,.field textarea,.field select{width:100%;font:inherit;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:#fbfdfb}.err{color:#b3261e;font-size:.88rem;font-weight:650;display:none}.okbox{display:none;background:#e3f6ea;color:var(--dark);border-radius:16px;padding:18px;font-weight:650;margin-top:16px}
+.steps{display:grid;gap:0;margin-top:14px}.step{display:flex;gap:14px;padding:12px 0;opacity:.45}.step.done{opacity:1}.dot{width:26px;height:26px;border-radius:50%;background:#dfe9e2;display:grid;place-items:center;font-size:.8rem;font-weight:800;flex:none}.step.done .dot{background:var(--green);color:#fff}
+@media(min-width:820px){.menu-grid{grid-template-columns:repeat(3,1fr)}.cartbar{left:auto;right:28px;width:420px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap header-in">
+    <a class="brand" href="#top" aria-label="Khaam home"><span class="tile">K</span>Khaam</a>
+    <button id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+  <nav id="menu" aria-label="Main menu">
+    <div class="wrap">
+      <a href="#order">Order Food</a><a href="#track">Track Order</a><a href="#apps">Apps</a>
+      <a href="#features">Features</a>
+      <a href="#partner">For Restaurants</a>
+      <a href="#contact">Contact</a>
+      <a href="#privacy">Privacy Policy</a>
+      <a href="#terms">Terms of Service</a>
+      <a href="#delete">Delete Account</a>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <span class="badge">Food Ordering &amp; Mobile Application</span>
+      <h1>Khaam — Hot, Fresh Food, Delivered Near You.</h1>
+      <p class="lead">Order thalis, snacks, sweets and everyday meals from kitchens and restaurants around you in Assam. Pay securely with UPI or Cash on Delivery, follow your rider in real time, and sign in quickly with a WhatsApp or email code — no password to remember.</p>
+      <div class="hero-btns">
+        <a class="btn btn-dark" href="#order">Order Food Now</a>
+        <a class="btn btn-white" href="#refund">Refund Policy</a>
+      </div>
+      <div class="preview" aria-label="Khaam app preview">
+        <div class="preview-head">
+          <span class="tile">K</span>
+          <div><b>Khaam Mobile Experience</b><small>Assam, India</small></div>
+          <span class="live">Live</span>
+        </div>
+        <div class="row">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <div><b>Passwordless Verification</b><p>Instant 6-digit code on WhatsApp and email. No password, no hassle.</p></div>
+        </div>
+        <div class="row">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10"/><path d="M3 6l1.5-3h15L21 6c0 1.7-1.3 3-3 3-1.2 0-2.2-.7-2.7-1.7C14.8 8.3 13.5 9 12 9s-2.8-.7-3.3-1.7C8.2 8.3 7.2 9 6 9 4.3 9 3 7.7 3 6z"/><path d="M9.5 20v-5h5v5"/></svg></span>
+          <div><b>Nearby Kitchens &amp; Restaurants</b><p>Home-style meals, fast food, bakery items and local favourites near you.</p></div>
+        </div>
+        <div class="row">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span>
+          <div><b>UPI &amp; COD Checkout</b><p>Pay instantly with UPI, or in cash when your food arrives.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="order-sec" id="order"><div class="wrap">
+<p class="eyebrow">Order Now</p><h2>Fresh Menu, Ready to Order</h2><p class="sub">Add dishes to cart, checkout in one minute, pay UPI or Cash on Delivery.</p>
+<div class="catbar" id="catbar"></div><div class="menu-grid" id="menuGrid"></div>
+<div class="panel" id="cartPanel"><h3>Your Cart</h3><div id="cartLines"><p style="color:var(--muted)">Cart is empty. Add a dish above.</p></div><div id="cartTotals"></div></div>
+<div class="panel" id="checkoutPanel"><h3>Checkout</h3>
+<form id="checkoutForm" novalidate>
+<div class="field"><label for="cname">Full name</label><input id="cname" autocomplete="name" placeholder="Your name"><span class="err" id="e-name">Enter your name (at least 3 letters).</span></div>
+<div class="field"><label for="cphone">Mobile number</label><input id="cphone" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10-digit mobile"><span class="err" id="e-phone">Enter a valid 10-digit mobile number.</span></div>
+<div class="field"><label for="caddr">Delivery address</label><textarea id="caddr" rows="3" placeholder="House, road, landmark, town, PIN"></textarea><span class="err" id="e-addr">Enter full address with landmark.</span></div>
+<div class="field"><label for="cpay">Payment</label><select id="cpay"><option>Cash on Delivery</option><option>UPI on Delivery</option></select></div>
+<button class="btn btn-green" type="submit" id="placeBtn">Place Order</button>
+<div class="okbox" id="orderOk" role="status"></div></form></div>
+<div class="panel" id="track"><h3>Track Your Order</h3>
+<form id="trackForm" novalidate><div class="field"><label for="tid">Order ID</label><input id="tid" placeholder="KH123456"><span class="err" id="e-track">Order not found on this device. Check the ID.</span></div>
+<button class="btn btn-green" type="submit">Track</button></form>
+<div id="trackResult"></div></div>
+</div></section>
+<section id="apps">
+    <div class="wrap">
+      <p class="eyebrow">One Platform, Three Apps</p>
+      <h2>The Khaam Three-App Ecosystem</h2>
+      <p class="sub">Khaam connects hungry customers, delivery riders and local food businesses on one simple platform, so every order moves smoothly from kitchen to doorstep.</p>
+      <div class="cards">
+        <article class="card">
+          <div class="card-top"><span class="tile">K</span><span class="pill">Customer</span></div>
+          <h3>Khaam (Customer App)</h3>
+          <p>Browse nearby menus, place your order in a few taps, pay by UPI or cash, and track your meal until it reaches your door.</p>
+          <div class="pkg">com.khaam.customer</div>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tile orange">R</span><span class="pill">Rider</span></div>
+          <h3>Khaam Rider (Delivery Partner)</h3>
+          <p>Riders get clear pickup and drop details, live navigation support and transparent earnings for every completed delivery.</p>
+          <div class="pkg">com.khaam.rider</div>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tile blue">S</span><span class="pill">Merchant</span></div>
+          <h3>Khaam Partner (Restaurant Partner)</h3>
+          <p>Restaurants and home kitchens manage their menu, accept orders instantly and watch each delivery leave for the customer.</p>
+          <div class="pkg">com.khaam.partner</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="wrap">
+      <p class="eyebrow">Why Khaam</p>
+      <h2>Built for Reliable Everyday Food Ordering</h2>
+      <p class="sub">Simple ordering, honest local menus and live tracking — made for daily meals, not just special occasions.</p>
+      <div class="cards">
+        <article class="card feature">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3M13.5 9.5l2.5 2.5"/></svg></span>
+          <h3>Instant Code Login</h3>
+          <p>Sign in with a one-time code sent to WhatsApp or email. Nothing to memorise, nothing to forget.</p>
+        </article>
+        <article class="card feature">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>
+          <h3>Curated Local Menus</h3>
+          <p>Real dishes from kitchens and restaurants in your own area, with clear prices before you order.</p>
+        </article>
+        <article class="card feature">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.8"/></svg></span>
+          <h3>Live Order Tracking</h3>
+          <p>See when your food is being prepared, picked up and on its way, right until it arrives.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="partner">
+    <div class="wrap">
+      <div class="partner">
+        <p class="eyebrow">Partner With Khaam · For Restaurants &amp; Kitchens</p>
+        <h2>Grow Your Kitchen with Khaam Partner</h2>
+        <p>Whether you run a restaurant, a cloud kitchen, a bakery or a home kitchen in Assam, Khaam brings your menu to nearby customers. Get instant bell-ring alerts for new orders, accept or decline in one tap, and follow every delivery to the customer.</p>
+        <a class="btn btn-white" href="mailto:mail@sauravhhh.com?subject=Khaam%20Partner%20Onboarding">Partner With Khaam (mail@sauravhhh.com)</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" style="padding-top:6px">
+    <div class="wrap">
+      <p class="eyebrow">Trust &amp; Launch</p>
+      <h2>Business Identity &amp; Early Access</h2>
+      <p class="sub">Official information about Khaam, and a way to hear from us the day ordering opens in your area.</p>
+      <div class="biz">
+        <article class="card">
+          <h3>Business &amp; Support Details</h3>
+          <p style="margin-bottom:20px">For help with orders, payments, refunds, verification or privacy, contact us any time.</p>
+          <dl class="dl">
+            <div><dt>Business Name</dt><dd>Khaam</dd></div>
+            <div><dt>Proprietor</dt><dd>Saurabh Saha</dd></div>
+            <div><dt>Registration</dt><dd>Registration details will be published here before launch.</dd></div>
+            <div><dt>Location</dt><dd>Assam, India</dd></div>
+            <div><dt>Support Email</dt><dd><a href="mailto:mail@sauravhhh.com">mail@sauravhhh.com</a></dd></div>
+          </dl>
+        </article>
+        <article class="card">
+          <h3>Get Notified on Launch</h3>
+          <p>The Khaam apps for iOS and Android are coming soon. Leave your email and we will tell you as soon as ordering opens near you.</p>
+          <form id="earlyForm" novalidate>
+            <div>
+              <label for="email">Email address</label>
+              <input id="email" name="email" type="email" placeholder="you@example.com" required autocomplete="email" style="margin-top:8px">
+            </div>
+            <button class="btn btn-green" type="submit">Request Early Access</button>
+            <div id="formMsg" role="status"></div>
+          </form>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="legal">
+    <div class="wrap">
+      <div class="cards">
+        <article class="card" id="privacy"><h3>Privacy Policy</h3><p>Khaam collects only the details needed to take and deliver your order — your name, contact, address and order history. We do not sell your personal data. For any privacy question, write to <a href="mailto:mail@sauravhhh.com" style="color:var(--green);font-weight:650">mail@sauravhhh.com</a>.</p></article>
+        <article class="card" id="terms"><h3>Terms of Service</h3><p>By ordering on Khaam you agree to provide correct delivery details, pay the amount shown at checkout, and treat riders and partner kitchens with respect. Menu prices and availability are set by each partner.</p></article>
+        <article class="card" id="refund"><h3>Refund Policy</h3><p>If an order is cancelled before preparation, or an item is missing or wrong, tell us the same day. Approved UPI refunds go back to the source account within 3–4 business days; cash orders are adjusted or refunded as agreed with support.</p></article>
+        <article class="card" id="delete"><h3>Delete Account &amp; Data</h3><p>You can ask us to delete your Khaam account and personal data at any time by emailing <a href="mailto:mail@sauravhhh.com?subject=Delete%20my%20Khaam%20account" style="color:var(--green);font-weight:650">mail@sauravhhh.com</a> from your registered email. We will confirm once deletion is complete.</p></article>
+      </div>
+    </div>
+  </section>
+</main><div class="cartbar" id="cartbar"><span id="cartbarText"></span><button id="cartbarBtn">View Cart</button></div>
+
+<footer>
+  <div class="wrap foot">
+    <div class="foot-brand"><span class="tile">K</span>KHAAM</div>
+    <p>Proprietor: Saurabh Saha</p>
+    <p>Assam, India</p>
+    <p>Support: <a class="mail" href="mailto:mail@sauravhhh.com">mail@sauravhhh.com</a></p>
+    <div class="foot-links">
+      <a href="#top">Home</a>
+      <a href="#privacy">Privacy Policy</a>
+      <a href="#terms">Terms of Service</a>
+      <a href="#refund">Refund Policy</a>
+      <a href="#delete">Delete Account &amp; Data</a>
+      <a href="#contact">Contact Support</a>
+    </div>
+    <div class="copy">
+      <span>© 2026 Khaam. All rights reserved.</span>
+      <span>Fresh food, ordered locally in Assam.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+var btn=document.getElementById('menuBtn'),menu=document.getElementById('menu');
+btn.addEventListener('click',function(){
+  var open=menu.classList.toggle('open');
+  btn.setAttribute('aria-expanded',open?'true':'false');
+  btn.textContent=open?'Close':'Menu';
+});
+menu.addEventListener('click',function(e){
+  if(e.target.tagName==='A'){menu.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.textContent='Menu';}
+});
+document.getElementById('earlyForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var email=document.getElementById('email'),msg=document.getElementById('formMsg');
+  msg.style.display='block';
+  if(!email.value||email.value.indexOf('@')<1){
+    msg.style.background='#fdecec';msg.style.color='#8a1f1f';
+    msg.textContent='Please enter a valid email address.';
+    email.focus();return;
+  }
+  msg.style.background='#e3f6ea';msg.style.color='#063d27';
+  msg.textContent='Thank you! We will email '+email.value+' when Khaam launches near you.';
+  email.value='';
+});
+</script>
+<script>
+const MENU=[
+{id:'thali',name:'Assamese Veg Thali',cat:'Thali',price:149,emo:'🍛',desc:'Rice, dal, sabzi, pitika, pickle and papad.'},
+{id:'chicken',name:'Chicken Curry Meal',cat:'Thali',price:219,emo:'🍗',desc:'Home-style chicken curry with steamed rice.'},
+{id:'fish',name:'Masor Tenga Meal',cat:'Thali',price:249,emo:'🐟',desc:'Tangy Assamese fish curry with rice.'},
+{id:'chow',name:'Veg Chowmein',cat:'Fast Food',price:99,emo:'🍜',desc:'Wok-tossed noodles with fresh vegetables.'},
+{id:'momo',name:'Chicken Momos (8 pc)',cat:'Fast Food',price:129,emo:'🥟',desc:'Steamed momos with spicy chutney.'},
+{id:'roll',name:'Egg Roll',cat:'Fast Food',price:79,emo:'🌯',desc:'Flaky paratha, egg, onion and sauce.'},
+{id:'pitha',name:'Pitha Platter',cat:'Snacks & Sweets',price:89,emo:'🍘',desc:'Traditional Assamese pitha, fresh made.'},
+{id:'doi',name:'Mishti Doi',cat:'Snacks & Sweets',price:69,emo:'🍮',desc:'Sweet curd cup, chilled.'},
+{id:'chai',name:'Masala Chai',cat:'Snacks & Sweets',price:39,emo:'☕',desc:'Strong spiced tea, 200 ml.'}];
+const $=id=>document.getElementById(id), inr=n=>'₹'+n;
+let cart={}; try{cart=JSON.parse(localStorage.getItem('khaam_cart')||'{}')}catch(e){cart={}}
+let cat='All';
+function saveCart(){try{localStorage.setItem('khaam_cart',JSON.stringify(cart))}catch(e){}}
+function cartCount(){return Object.values(cart).reduce((a,b)=>a+b,0)}
+function cartSubtotal(){return MENU.reduce((a,m)=>a+(cart[m.id]||0)*m.price,0)}
+function renderCats(){const cats=['All',...new Set(MENU.map(m=>m.cat))];$('catbar').innerHTML=cats.map(c=>'<button class="chip'+(c===cat?' on':'')+'" data-cat="'+c+'">'+c+'</button>').join('');
+document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;renderCats();renderMenu()})}
+function renderMenu(){$('menuGrid').innerHTML=MENU.filter(m=>cat==='All'||m.cat===cat).map(m=>{
+ const q=cart[m.id]||0;
+ const btn=q?'<span class="qty"><button data-dec="'+m.id+'" aria-label="Less">−</button><b>'+q+'</b><button data-inc="'+m.id+'" aria-label="More">+</button></span>':'<button class="add" data-inc="'+m.id+'">Add</button>';
+ return '<article class="dish"><div class="emo">'+m.emo+'</div><h3>'+m.name+'</h3><p>'+m.desc+'</p><div class="dish-foot"><span class="price">'+inr(m.price)+'</span>'+btn+'</div></article>'}).join('');
+document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{cart[b.dataset.inc]=(cart[b.dataset.inc]||0)+1;saveCart();renderAll()});
+document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const id=b.dataset.dec;cart[id]--;if(cart[id]<=0)delete cart[id];saveCart();renderAll()})}
+function renderCart(){const lines=MENU.filter(m=>cart[m.id]);
+ if(!lines.length){$('cartLines').innerHTML='<p style="color:var(--muted)">Cart is empty. Add a dish above.</p>';$('cartTotals').innerHTML='';}
+ else{const sub=cartSubtotal(),del=sub>=299?0:30;
+  $('cartLines').innerHTML=lines.map(m=>'<div class="cline"><span>'+m.name+' × '+cart[m.id]+'</span><b>'+inr(m.price*cart[m.id])+'</b></div>').join('');
+  $('cartTotals').innerHTML='<div class="cline"><span>Subtotal</span><span>'+inr(sub)+'</span></div><div class="cline"><span>Delivery '+(del?'':' (free above ₹299)')+'</span><span>'+(del?inr(del):'FREE')+'</span></div><div class="cline total"><span>Total</span><span>'+inr(sub+del)+'</span></div>';}
+ const n=cartCount();$('cartbar').classList.toggle('show',n>0);
+ $('cartbarText').textContent=n+' item'+(n>1?'s':'')+' · '+inr(cartSubtotal()+(cartSubtotal()>=299||!n?0:30));}
+function renderAll(){renderMenu();renderCart()}
+$('cartbarBtn').onclick=()=>$('cartPanel').scrollIntoView({behavior:'smooth'});
+function showErr(id,bad){$(id).style.display=bad?'block':'none';return !bad}
+$('checkoutForm').addEventListener('submit',e=>{e.preventDefault();
+ if(!cartCount()){alert('Cart is empty. Add a dish first.');$('order').scrollIntoView({behavior:'smooth'});return}
+ const name=$('cname').value.trim(),phone=$('cphone').value.trim(),addr=$('caddr').value.trim();
+ let ok=showErr('e-name',name.length<3);ok=showErr('e-phone',!/^[6-9]\d{9}$/.test(phone))&&ok;ok=showErr('e-addr',addr.length<12)&&ok;
+ if(!ok)return;
+ const sub=cartSubtotal(),del=sub>=299?0:30;
+ const order={id:'KH'+Date.now().toString().slice(-6),items:{...cart},name,phone,addr,pay:$('cpay').value,total:sub+del,placedAt:Date.now()};
+ let orders=[];try{orders=JSON.parse(localStorage.getItem('khaam_orders')||'[]')}catch(err){}
+ orders.unshift(order);try{localStorage.setItem('khaam_orders',JSON.stringify(orders))}catch(err){}
+ cart={};saveCart();renderAll();
+ const box=$('orderOk');box.style.display='block';
+ box.innerHTML='✅ Order placed! Order ID <b>'+order.id+'</b> · Total '+inr(order.total)+' ('+order.pay+'). Track below.';
+ $('tid').value=order.id;renderTrack(order);box.scrollIntoView({behavior:'smooth'});});
+function statusIndex(o){const m=(Date.now()-o.placedAt)/60000;return m<1?0:m<3?1:m<6?2:3}
+function renderTrack(o){const steps=['Order placed','Preparing in kitchen','Out for delivery','Delivered'],idx=statusIndex(o);
+ $('trackResult').innerHTML='<div class="steps">'+steps.map((t,i)=>'<div class="step'+(i<=idx?' done':'')+'"><span class="dot">'+(i<=idx?'✓':i+1)+'</span><div><b>'+t+'</b>'+(i===idx&&idx<3?'<div style="color:var(--muted);font-size:.9rem">In progress… refresh to update.</div>':'')+'</div></div>').join('')+'</div><p style="margin-top:10px;color:var(--muted)">'+o.id+' · '+inr(o.total)+' · '+o.pay+' · '+o.name+'</p>';}
+$('trackForm').addEventListener('submit',e=>{e.preventDefault();const id=$('tid').value.trim().toUpperCase();
+ let orders=[];try{orders=JSON.parse(localStorage.getItem('khaam_orders')||'[]')}catch(err){}
+ const o=orders.find(x=>x.id===id);showErr('e-track',!o);if(o)renderTrack(o);else $('trackResult').innerHTML='';});
+renderCats();renderAll();
+try{const last=JSON.parse(localStorage.getItem('khaam_orders')||'[]')[0];if(last){$('tid').value=last.id;renderTrack(last)}}catch(e){}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+window.addEventListener('offline',()=>{const b=$('cartbar');b.classList.add('show');$('cartbarText').textContent='You are offline. Cart saved on this device.'});
+</script></body>
+</html>
