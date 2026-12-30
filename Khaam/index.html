@@ -186,7 +186,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 36px;background:#fff}
 <button class="btn btn-green" type="submit" id="placeBtn">Place Order</button>
 <div class="okbox" id="orderOk" role="status"></div></form></div>
 <div class="panel" id="track"><h3>Track Your Order</h3>
-<form id="trackForm" novalidate><div class="field"><label for="tid">Order ID</label><input id="tid" placeholder="KH123456"><span class="err" id="e-track">Order not found on this device. Check the ID.</span></div>
+<form id="trackForm" novalidate><div class="field"><label for="tid">Order ID</label><input id="tid" placeholder="KH123456"><span class="err" id="e-track">Order not found. Check the ID.</span></div>
 <button class="btn btn-green" type="submit">Track</button></form>
 <div id="trackResult"></div></div>
 </div></section>
@@ -356,6 +356,7 @@ const MENU=[
 {id:'doi',name:'Mishti Doi',cat:'Snacks & Sweets',price:69,emo:'🍮',desc:'Sweet curd cup, chilled.'},
 {id:'chai',name:'Masala Chai',cat:'Snacks & Sweets',price:39,emo:'☕',desc:'Strong spiced tea, 200 ml.'}];
 const $=id=>document.getElementById(id), inr=n=>'₹'+n;
+const API='https://khaam-api.saurabhh.workers.dev';
 let cart={}; try{cart=JSON.parse(localStorage.getItem('khaam_cart')||'{}')}catch(e){cart={}}
 let cat='All';
 function saveCart(){try{localStorage.setItem('khaam_cart',JSON.stringify(cart))}catch(e){}}
@@ -379,25 +380,29 @@ function renderCart(){const lines=MENU.filter(m=>cart[m.id]);
 function renderAll(){renderMenu();renderCart()}
 $('cartbarBtn').onclick=()=>$('cartPanel').scrollIntoView({behavior:'smooth'});
 function showErr(id,bad){$(id).style.display=bad?'block':'none';return !bad}
-$('checkoutForm').addEventListener('submit',e=>{e.preventDefault();
+$('checkoutForm').addEventListener('submit',async e=>{e.preventDefault();
  if(!cartCount()){alert('Cart is empty. Add a dish first.');$('order').scrollIntoView({behavior:'smooth'});return}
  const name=$('cname').value.trim(),phone=$('cphone').value.trim(),addr=$('caddr').value.trim();
  let ok=showErr('e-name',name.length<3);ok=showErr('e-phone',!/^[6-9]\d{9}$/.test(phone))&&ok;ok=showErr('e-addr',addr.length<12)&&ok;
  if(!ok)return;
  const sub=cartSubtotal(),del=sub>=299?0:30;
- const order={id:'KH'+Date.now().toString().slice(-6),items:{...cart},name,phone,addr,pay:$('cpay').value,total:sub+del,placedAt:Date.now()};
+ let order={id:'KH'+Date.now().toString().slice(-6),items:{...cart},name,phone,addr,pay:$('cpay').value,total:sub+del,placedAt:Date.now()};
+ $('placeBtn').disabled=true;$('placeBtn').textContent='Placing…';
+ try{const r=await fetch(API+'/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:cart,name,phone,addr,pay:$('cpay').value})});if(r.ok)order=await r.json();}catch(err){}
+ $('placeBtn').disabled=false;$('placeBtn').textContent='Place Order';
  let orders=[];try{orders=JSON.parse(localStorage.getItem('khaam_orders')||'[]')}catch(err){}
  orders.unshift(order);try{localStorage.setItem('khaam_orders',JSON.stringify(orders))}catch(err){}
  cart={};saveCart();renderAll();
  const box=$('orderOk');box.style.display='block';
  box.innerHTML='✅ Order placed! Order ID <b>'+order.id+'</b> · Total '+inr(order.total)+' ('+order.pay+'). Track below.';
  $('tid').value=order.id;renderTrack(order);box.scrollIntoView({behavior:'smooth'});});
-function statusIndex(o){const m=(Date.now()-o.placedAt)/60000;return m<1?0:m<3?1:m<6?2:3}
+function statusIndex(o){if(typeof o.status==='number')return o.status;const m=(Date.now()-o.placedAt)/60000;return m<1?0:m<3?1:m<6?2:3}
 function renderTrack(o){const steps=['Order placed','Preparing in kitchen','Out for delivery','Delivered'],idx=statusIndex(o);
  $('trackResult').innerHTML='<div class="steps">'+steps.map((t,i)=>'<div class="step'+(i<=idx?' done':'')+'"><span class="dot">'+(i<=idx?'✓':i+1)+'</span><div><b>'+t+'</b>'+(i===idx&&idx<3?'<div style="color:var(--muted);font-size:.9rem">In progress… refresh to update.</div>':'')+'</div></div>').join('')+'</div><p style="margin-top:10px;color:var(--muted)">'+o.id+' · '+inr(o.total)+' · '+o.pay+' · '+o.name+'</p>';}
-$('trackForm').addEventListener('submit',e=>{e.preventDefault();const id=$('tid').value.trim().toUpperCase();
- let orders=[];try{orders=JSON.parse(localStorage.getItem('khaam_orders')||'[]')}catch(err){}
- const o=orders.find(x=>x.id===id);showErr('e-track',!o);if(o)renderTrack(o);else $('trackResult').innerHTML='';});
+$('trackForm').addEventListener('submit',async e=>{e.preventDefault();const id=$('tid').value.trim().toUpperCase();
+ let o=null;try{const r=await fetch(API+'/orders/'+encodeURIComponent(id));if(r.ok)o=await r.json();}catch(err){}
+ if(!o){let orders=[];try{orders=JSON.parse(localStorage.getItem('khaam_orders')||'[]')}catch(err){}o=orders.find(x=>x.id===id);}
+ showErr('e-track',!o);if(o)renderTrack(o);else $('trackResult').innerHTML='';});
 renderCats();renderAll();
 try{const last=JSON.parse(localStorage.getItem('khaam_orders')||'[]')[0];if(last){$('tid').value=last.id;renderTrack(last)}}catch(e){}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
