@@ -252,7 +252,7 @@ $('checkoutForm').addEventListener('submit',async e=>{e.preventDefault();
  orders.unshift(order);try{localStorage.setItem('jaika_orders',JSON.stringify(orders))}catch(err){}
  cart={rest:null,items:{}};promo=null;$('promo').value='';$('promoMsg').textContent='';saveCart();renderCart();if(curRest)renderMenu();renderRests();
  const box=$('orderOk');box.style.display='block';
- box.innerHTML='✅ Order placed'+(order.restaurant_name?' from <b>'+esc(order.restaurant_name)+'</b>':'')+'! ID <b>'+order.id+'</b> · '+inr(order.total)+' ('+order.pay+')';
+ box.innerHTML='<div class="okIcon" aria-hidden="true">✓</div><h4>Order confirmed</h4><p>'+(order.restaurant_name?'Your food from <b>'+esc(order.restaurant_name)+'</b> is being prepared.':'Your food is being prepared.')+'</p><div class="okMeta"><span>Order ID<b>'+esc(order.id)+'</b></span><span>To pay<b>'+inr(order.total)+'</b></span><span>Payment<b>'+esc(order.pay||'')+'</b></span></div><p class="okNote">We will update you as your order moves.</p>';
  $('tid').value=order.id;renderTrack(order);box.scrollIntoView({behavior:'smooth'})});
 function statusIndex(o){if(typeof o.status==='number')return o.status;const m=(Date.now()-o.placedAt)/60000;return m<1?0:m<3?1:m<6?2:3}
 let trackTimer=null,trackId=null;
@@ -854,7 +854,7 @@ button.loc{display:flex;align-items:baseline;gap:6px;border-left:0;padding:2px 0
 <div class="locSheet">
 <button class="locClose" id="locClose" type="button" aria-label="Close">✕</button>
 <h3 id="locTitle">Select delivery location</h3>
-<p>Choose your area in Guwahati. All stores stay visible, sorted nearest first.</p>
+<p>Choose your area in Guwahati. Restaurants stay visible, nearest first.</p>
 <input class="locSearch" id="locSearch" placeholder="Search area, e.g. Zoo Road" aria-label="Search area">
 <button class="locGPS" id="locGPS" type="button">◎ Use my current location</button>
 <p class="locMsg" id="locMsg"></p>
@@ -1522,5 +1522,72 @@ body.has-cartbar #restView,body.has-cartbar #homeView{padding-bottom:104px!impor
   }
 })();
 </script>
+<style>/* Jaika fine-tune: tracking, confirmation, location v28 */
+/* Order confirmation */
+body:has(#orderOk[style*="block"]) #checkoutAuth{display:none!important}
+.okbox{background:#fff!important;border:1px solid #d9ecdf!important;border-radius:20px!important;padding:26px 20px 20px!important;text-align:center;box-shadow:0 12px 34px rgba(20,108,60,.10);font-weight:500}
+.okIcon{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#e7f6ec;color:#178a43;font-size:2rem;font-weight:900;box-shadow:0 0 0 10px #f2faf4;animation:okPop .45s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes okPop{from{transform:scale(.55);opacity:0}to{transform:none;opacity:1}}
+.okbox h4{font-size:1.45rem;letter-spacing:-.02em;margin-bottom:5px}
+.okbox>p{color:var(--mut);font-size:.95rem}
+.okMeta{display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:8px;margin:18px 0 14px;text-align:left}
+.okMeta span{background:#f7f8f7;border-radius:12px;padding:10px 12px;color:var(--mut);font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.okMeta b{display:block;color:var(--ink);font-size:.92rem;text-transform:none;letter-spacing:0;margin-top:2px;overflow-wrap:anywhere}
+.okNote{font-size:.86rem!important}
+.idle .trackbtn{margin-top:14px;height:50px;border-radius:13px!important;font-size:1rem}
+@media(max-width:420px){.okMeta{grid-template-columns:1fr 1fr}.okMeta span:first-child{grid-column:1/-1}}
+/* Tracking: compact lookup once an order is showing */
+#track{padding:20px!important}
+#track .back{font-size:.88rem;font-weight:700;color:var(--mut);margin-bottom:6px}
+#track:has(.trackHero) h3{font-size:1.18rem!important;margin-bottom:10px!important}
+#track:has(.trackHero) #trackForm{flex-wrap:nowrap!important;align-items:center}
+#track:has(.trackHero) #trackForm .field{min-width:0}
+#track:has(.trackHero) #trackForm .field label{display:none}
+#track:has(.trackHero) #trackForm .field input{height:42px;background:#f7f8f7;border-color:#e3e6e3}
+#track:has(.trackHero) #trackForm .btn{width:auto!important;height:42px;padding:0 20px!important}
+.trackHero{background:linear-gradient(145deg,#159947,#0b6b35)!important;padding:19px 20px 17px!important;border-radius:18px!important;box-shadow:0 12px 28px rgba(11,107,53,.22)!important;margin:14px 0 12px!important}
+.thTop{font-size:.92rem;font-weight:700}
+.thBig{font-size:clamp(1.55rem,6.4vw,2rem)!important;line-height:1.12;margin:5px 0 3px!important}
+.thSub{font-size:.92rem;opacity:.92}
+.thPills{margin-top:12px!important}
+.thPill,.thLive{padding:6px 11px!important;font-size:.82rem!important}
+.segBar{margin-top:14px!important}
+.mapCard{padding:10px!important;border-radius:18px!important}
+@media(max-width:520px){.mapArea{height:196px!important}}
+.routeBar{margin:12px 4px 2px!important}
+.routeMeta{margin-top:10px!important}
+#trackResult .guyCard,#trackResult .tipCard,#trackResult .stepsCard,#trackResult .sumCard,#trackResult .instrCard,#trackResult .rateCard{margin:12px 0!important;padding:15px!important;border-radius:16px!important}
+#trackResult .guyCard{align-items:flex-start!important}
+#trackResult .guyAvatar{width:48px!important;height:48px!important;flex:0 0 48px}
+#trackResult .guyCard b{font-size:1rem}
+.guyMsg{font-size:.9rem}
+.steps{gap:2px}
+#trackResult .step{padding:7px 0!important}
+.sumLine{padding:5px 0!important}
+.trackEmpty{margin-top:14px}
+/* Location select */
+.locOverlay{background:rgba(20,20,20,.52)!important;backdrop-filter:blur(2px)}
+.locSheet{width:min(480px,100%)!important;max-height:92dvh!important;padding:14px 18px calc(18px + env(safe-area-inset-bottom))!important;border-radius:24px 24px 0 0!important;box-shadow:0 -12px 40px rgba(0,0,0,.18)}
+.locSheet::before{content:"";display:block;width:42px;height:4px;border-radius:99px;background:#d9dde3;margin:0 auto 14px}
+@media(min-width:700px){.locSheet{border-radius:24px!important}.locSheet::before{display:none}}
+.locSheet h3{font-size:1.28rem!important;letter-spacing:-.02em;padding-right:44px}
+.locSheet>p{font-size:.9rem!important;margin-bottom:14px!important;padding-right:20px}
+.locClose{width:38px!important;height:38px!important;background:#f3f4f6!important;color:#333}
+.locSearch{height:48px;border:1.5px solid #e2e5e9!important;border-radius:13px!important;background:#f8f9fa;padding:0 15px!important;margin-bottom:10px!important}
+.locSearch:focus{outline:none;border-color:var(--red)!important;background:#fff;box-shadow:0 0 0 3px rgba(226,55,68,.12)}
+.locGPS{height:48px;background:#fff5f6!important;border:1px solid #f3c3c9!important;border-radius:13px!important;padding:0 14px!important;margin-bottom:6px!important}
+.locMsg:empty{display:none}
+.locMsg{margin:8px 2px 2px}
+#locList{margin-top:6px}
+.locItem{gap:12px!important;padding:11px 10px!important;border-bottom:1px solid #eef0f2!important;border-radius:13px;color:var(--ink)!important}
+.locItem:hover{background:#fafafa!important;padding-left:10px!important}
+.locItem .pin{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;background:#fff2f3;border-radius:50%;font-size:1rem;animation:none!important}
+.locItem b{color:var(--ink);font-size:.98rem}
+.locItem span span{font-size:.85rem}
+.locItem.on{background:#fff5f6!important;border-bottom-color:transparent!important}
+.locItem.on .pin{background:#ffe3e7}
+.locItem .tick{width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff!important;text-align:center;line-height:24px;font-size:.82rem}
+@media(prefers-reduced-motion:reduce){.okIcon{animation:none!important}}
+</style>
 <script src="fixes.js"></script>
 </body></html>
