@@ -2,9 +2,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jaika — Order Food Online in Assam</title>
 <meta name="description" content="Order food online from restaurants and kitchens near you in Assam. Search dishes, grab offers, track delivery live on Jaika.">
-<meta name="theme-color" content="#063d27"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg">
+<meta name="theme-color" content="#e23744"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg">
 <meta property="og:title" content="Jaika — Order Food Online"><meta property="og:description" content="Restaurants, offers, live tracking. Hot fresh food near you.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230a7a45'/%3E%3Ctext x='50' y='70' font-size='62' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23e23744'/%3E%3Ctext x='50' y='70' font-size='62' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}:root{--g:#0a7a45;--dark:#063d27;--mint:#eef8f1;--ink:#1c1c1c;--mut:#696969;--line:#e8e8e8;--red:#e23744;--gold:#f5a623}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.5}
@@ -87,9 +87,9 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:34px 0;color:var
 section{margin:34px 0;padding-bottom:6px;border-bottom:1px solid #eef0ee}.panel{margin:34px 0}
 </style></head><body>
 <header><div class="wrap hin">
-<div class="brandCol"><a class="brand" href="#" id="brandHome"><span class="tile">J</span>jaika</a>
+<div class="brandCol"><a class="brand" href="#" id="brandHome"><span class="tile" aria-hidden="true">J</span>jaika</a>
 <button class="loc" id="locBtn" type="button" aria-haspopup="dialog" aria-label="Select delivery location"><b>Deliver to</b><span id="locName">Assam, India ▾</span></button></div>
-<nav class="hnav"><a href="#partner">Partner</a></nav>
+<nav class="hnav" aria-label="Primary navigation"><a href="#track" id="hTrackBtn" class="hdesk">Track Order</a><a href="#partner">Partner</a><button type="button" id="hCartBtn" class="hdesk hcart" aria-label="View cart">Cart <span id="hCartBadge" class="hcartBadge" hidden>0</span></button></nav>
 </div></header>
 <div class="hero"><div class="wrap">
 <h1>Order food you love</h1><p>Restaurants and kitchens near you — offers, ratings and live tracking.</p>
@@ -108,7 +108,7 @@ section{margin:34px 0;padding-bottom:6px;border-bottom:1px solid #eef0ee}.panel{
 <select class="sort" id="sortSel" aria-label="Sort"><option value="rating">Sort: Rating</option><option value="time">Delivery time</option><option value="cost">Cost: low to high</option><option value="dist">Distance</option></select>
 </div>
 <div id="dishHits"></div>
-<div class="rgrid" id="rgrid"></div><div class="empty" id="rEmpty" style="display:none">No restaurants match. Try another search.</div>
+<div class="rgrid" id="rgrid"></div><div class="empty" id="rEmpty" style="display:none"><b>No restaurants match</b><p>Try a different dish, cuisine, or clear your active filters.</p><button type="button" class="clearFiltersBtn" id="clearFiltersBtn">Clear all filters</button></div>
 </section></div>
 <div id="restView" style="display:none">
 <button class="back" id="backBtn">← All restaurants</button>
@@ -128,7 +128,7 @@ section{margin:34px 0;padding-bottom:6px;border-bottom:1px solid #eef0ee}.panel{
 <div class="field"><label for="cpay">Payment</label><select id="cpay"><option>Cash on Delivery</option><option>UPI on Delivery</option></select></div>
 <button class="btn" id="placeBtn" type="submit">Place Order</button>
 <div class="okbox" id="orderOk"></div></form></div>
-<div class="panel" id="track"><h3>Track Your Order</h3>
+<div class="panel" id="track"><button type="button" class="back" id="trackBackBtn">← All restaurants</button><h3>Track Your Order</h3>
 <form id="trackForm"><div class="field"><label for="tid">Order ID</label><input id="tid" placeholder="JK123456"><span class="err" id="e-track">Order not found.</span></div>
 <button class="btn" type="submit" style="background:var(--dark)">Track</button></form>
 <div id="trackResult"></div></div>
@@ -160,15 +160,17 @@ function saveCart(){try{localStorage.setItem('jaika_cart',JSON.stringify(cart))}
 function dishById(id){for(const r in MENUS){const d=MENUS[r].find(m=>m.id===id);if(d)return d}return null}
 function cartCount(){return Object.values(cart.items).reduce((a,b)=>a+b,0)}
 function subtotal(){return Object.entries(cart.items).reduce((a,[id,q])=>{const d=dishById(id);return a+(d?d.price*q:0)},0)}
-function totals(){const sub=subtotal();let del=sub>=299||!sub?0:30,disc=0;
+function storeHasFreeDelivery(id){const r=RESTS.find(x=>x.id===id);return Boolean(r&&/free\s+delivery/i.test(r.offer||''))}
+function totals(){const sub=subtotal(),freeStore=storeHasFreeDelivery(cart.rest);let del=(!sub||sub>=299||freeStore)?0:30,disc=0;
  if(promo&&sub>=promo.min){if(promo.type==='percent')disc=Math.min(promo.cap,Math.floor(sub*promo.value/100));
   else if(promo.type==='flat')disc=promo.value;else if(promo.type==='freedel')del=0}
- return{sub,del,disc,total:sub-disc+del}}
+ return{sub,del,disc,freeStore,total:sub-disc+del}}
 async function loadData(){try{const r=await fetch(API+'/restaurants');if(r.ok){const d=await r.json();if(d.restaurants&&d.restaurants.length)RESTS=d.restaurants}}catch(e){}
  renderCats();renderRests()}
 const FOOD_IMG={"pakghar": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Assamese_Thali.jpg/960px-Assamese_Thali.jpg", "juti": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Assamese_Veg_Thali.jpg/960px-Assamese_Veg_Thali.jpg", "momoadda": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Chicken_Momo-MB46.jpg/960px-Chicken_Momo-MB46.jpg", "sattvik": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Paneer_butter_masala_gravy.jpg/960px-Paneer_butter_masala_gravy.jpg", "biryanihut": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/%22Hyderabadi_Dum_Biryani%22.jpg/960px-%22Hyderabadi_Dum_Biryani%22.jpg", "mitha": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Bengali_Sponge_Roshogolla_in_date_palm_jaggery_syrup.jpg/960px-Bengali_Sponge_Roshogolla_in_date_palm_jaggery_syrup.jpg", "thali": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Assamese_Veg_Thali.jpg/960px-Assamese_Veg_Thali.jpg", "chicken": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Chicken_curry_rice_-_Milk_No_Sugar.jpg/960px-Chicken_curry_rice_-_Milk_No_Sugar.jpg", "fish": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Masor_Tenga.jpg/960px-Masor_Tenga.jpg", "duck": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Friday_dinner_-_Curry_chicken_with_bell_peppers_and_rice_-_02.jpg/960px-Friday_dinner_-_Curry_chicken_with_bell_peppers_and_rice_-_02.jpg", "khar": "https://upload.wikimedia.org/wikipedia/commons/9/99/Khar_of_Assam.jpg", "pork": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Birthday_party_thali_-_Pulao%2C_chana_dal%2C_pork_with_potato_curry%2C_pork_stir-fried_with_lai_sak_%28mustard_greens%29_and_onion%2C_crispy_potato_fries%2C_brinjal_dipped_in_besan_batter_fry%2C_green_chutney%2C_and_mango_achaar.jpg/960px-thumbnail.jpg", "aloopitika": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Kumol_Saul_with_Aloo_Pitika.jpg/960px-Kumol_Saul_with_Aloo_Pitika.jpg", "pitha": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Pitha_for_Wedding-_Pakan%2C_Patishapta%2C_Bharandash.jpg/960px-Pitha_for_Wedding-_Pakan%2C_Patishapta%2C_Bharandash.jpg", "momo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Chicken_Momo-MB46.jpg/960px-Chicken_Momo-MB46.jpg", "vegmomo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Momo_nepal.jpg/960px-Momo_nepal.jpg", "chow": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Indian_Veg_Chowmein.jpg/960px-Indian_Veg_Chowmein.jpg", "hakka": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Homemade_Chow_mein_with_shrimps_and_meat_with_a_choy_and_Choung.jpg/960px-Homemade_Chow_mein_with_shrimps_and_meat_with_a_choy_and_Choung.jpg", "paneer": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Popular_Indian_dish%2C_Paneer_Butter_Masala.jpg/960px-Popular_Indian_dish%2C_Paneer_Butter_Masala.jpg", "dalmakhani": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Daal_makhani_with_Naan_and_Jeera_rice.jpg/960px-Daal_makhani_with_Naan_and_Jeera_rice.jpg", "vegbiryani": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Vegetable_Biryani_IMG_001.jpg/960px-Vegetable_Biryani_IMG_001.jpg", "chole": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Chole_Bhature_from_Nagpur.JPG/960px-Chole_Bhature_from_Nagpur.JPG", "chbiryani": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Chicken_biriyani-_My_cafe_restaurant_-_Meghalaya_DSC_009.jpg/960px-Chicken_biriyani-_My_cafe_restaurant_-_Meghalaya_DSC_009.jpg", "mutbiryani": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/A_home_made_plate_of_mutton_biryani_served_with_chicken_kassa_cooked_in_the_bengali_style.jpg/960px-A_home_made_plate_of_mutton_biryani_served_with_chicken_kassa_cooked_in_the_bengali_style.jpg", "roll": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Kolkata_Rolls.jpg/960px-Kolkata_Rolls.jpg", "chroll": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Chicken-kathi-roll-recipe.jpg/960px-Chicken-kathi-roll-recipe.jpg", "doi": "https://upload.wikimedia.org/wikipedia/commons/3/34/Mishti_Doi.jpg", "chai": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Masala_Chai.jpg/960px-Masala_Chai.jpg", "rosogolla": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Bengali_Sponge_Roshogolla_in_date_palm_jaggery_syrup.jpg/960px-Bengali_Sponge_Roshogolla_in_date_palm_jaggery_syrup.jpg", "singara": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Samosas%2C_snack_food_at_Wikipedia%27s_16th_Birthday_celebration_in_Chittagong_%2801%29.jpg/960px-Samosas%2C_snack_food_at_Wikipedia%27s_16th_Birthday_celebration_in_Chittagong_%2801%29.jpg"};
 function foodImg(id,alt,cls){const u=FOOD_IMG[id];return u?'<img class="'+(cls||'foodimg')+'" src="'+u+'" alt="'+esc(alt||'')+'" loading="lazy" onerror="this.remove()">':''}
-function renderOffers(){$('offerStrip').innerHTML=OFFERS.map(o=>'<div class="offer"><b>'+o.title+'</b><span>'+o.desc+'</span><br><code>'+o.code+'</code></div>').join('')}
+function renderOffers(){$('offerStrip').innerHTML=OFFERS.map(o=>'<button type="button" class="offer" data-copy-offer="'+o.code+'" aria-label="Copy coupon '+o.code+' — '+esc(o.title)+'"><b>'+o.title+'</b><span>'+o.desc+'</span><br><code>'+o.code+'</code></button>').join('');
+ $('offerStrip').querySelectorAll('[data-copy-offer]').forEach(b=>b.onclick=()=>{const c=b.dataset.copyOffer;navigator.clipboard?.writeText(c).catch(()=>{});$('promo').value=c;const tag=b.querySelector('code');if(tag){const old=tag.textContent;tag.textContent='Copied ✓';setTimeout(()=>tag.textContent=old,1600)}})}
 function renderCats(){const cats=['All','Thali','Biryani','Momos','Chinese','Rolls','Sweets','Snacks'];
  $('catChips').innerHTML=cats.map(c=>'<button class="chip'+(c===catFilter?' on':'')+'" data-cat="'+c+'">'+c+'</button>').join('');
  document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{catFilter=b.dataset.cat;renderCats();renderRests()})}
@@ -178,8 +180,8 @@ function renderRests(){const q=$('q').value.trim().toLowerCase();
   if(filters.rating&&r.rating<4.2)return false;if(filters.veg&&!r.veg)return false;
   if(filters.fast&&r.time>25)return false;if(filters.offer&&!r.offer)return false;return restMatchesCat(r)});
  const s=$('sortSel').value;rows.sort((a,b)=>s==='time'?a.time-b.time:s==='cost'?a.cost-b.cost:s==='dist'?a.dist-b.dist:b.rating-a.rating);
- $('rgrid').innerHTML=rows.map(r=>'<article class="rcard" data-rest="'+r.id+'" data-area="'+esc(r.area)+'"><div class="rimg" style="background:linear-gradient(140deg,'+r.color+'22,'+r.color+'55)">'+r.emo+foodImg(r.id,r.name)+
-  (r.offer?'<span class="roffer">'+esc(r.offer)+'</span>':'')+'<span class="rtime">'+r.time+' min</span></div><div class="rbody"><div class="rrow"><h3>'+esc(r.name)+'</h3><span class="rate">'+r.rating+' ★</span></div>'+
+ $('rgrid').innerHTML=rows.map(r=>'<article class="rcard" data-rest="'+r.id+'" data-area="'+esc(r.area)+'"><div class="rimg" style="background:linear-gradient(140deg,'+r.color+'22,'+r.color+'55)"><span class="emoFb" aria-hidden="true">'+r.emo+'</span>'+foodImg(r.id,r.name)+
+  (r.offer?'<span class="roffer'+(/free\s+delivery/i.test(r.offer)?' free':'')+'">'+esc(r.offer)+'</span>':'')+'<span class="rtime">'+r.time+' min</span></div><div class="rbody"><div class="rrow"><h3>'+esc(r.name)+'</h3><span class="rate">'+r.rating+' ★</span></div>'+
   '<div class="rmeta">'+esc(r.cuisine)+'</div><div class="rmeta">'+esc(r.area)+'<span class="rdot">·</span>'+r.dist+' km<span class="rdot">·</span>'+inr(r.cost)+' for two<span class="rdot">·</span>'+r.ratings.toLocaleString('en-IN')+' ratings</div></div></article>').join('');
  $('rEmpty').style.display=rows.length?'none':'block';
  document.querySelectorAll('[data-rest]').forEach(c=>c.onclick=()=>openRest(c.dataset.rest));
@@ -188,11 +190,11 @@ function renderRests(){const q=$('q').value.trim().toLowerCase();
   $('dishHits').innerHTML=hits.length?'<h3 style="margin-bottom:6px">Dishes matching “'+esc(q)+'”</h3>'+hits.slice(0,6).map(({r,m})=>dishHTML(m,r)).join(''):'';bindDishBtns($('dishHits'))}
  else $('dishHits').innerHTML='';}
 function dishHTML(m,r){const q=(cart.rest===(r?r.id:curRest)&&cart.items[m.id])||0;
- const btn=q?'<span class="qty"><button data-dec="'+m.id+'">−</button>'+q+'<button data-inc="'+m.id+'" data-r="'+(r?r.id:curRest)+'">+</button></span>'
+ const btn=q?'<span class="qty"><button data-dec="'+m.id+'" aria-label="Decrease quantity">−</button>'+q+'<button data-inc="'+m.id+'" data-r="'+(r?r.id:curRest)+'" aria-label="Increase quantity">+</button></span>'
   :'<button class="add" data-inc="'+m.id+'" data-r="'+(r?r.id:curRest)+'">ADD +</button>';
- return '<div class="dish"><div style="flex:1;min-width:0"><span class="vegdot'+(m.veg?'':' nv')+'"><i></i></span>'+(m.bestseller?'<span class="tag">★ Bestseller</span>':'')+
+ return '<div class="dish"><div style="flex:1;min-width:0"><span class="vegdot'+(m.veg?'':' nv')+'" role="img" aria-label="'+(m.veg?'Vegetarian':'Non-vegetarian')+'"><i></i></span>'+(m.bestseller?'<span class="tag">★ Bestseller</span>':'')+
  '<h3>'+esc(m.name)+'</h3><div class="price">'+inr(m.price)+' <span style="color:var(--mut);font-weight:600;font-size:.88rem">★ '+m.rating+'</span></div><p>'+esc(m.desc)+'</p>'+
- (r?'<p style="font-weight:700;color:var(--g)">'+esc(r.name)+'</p>':'')+'</div><div class="addwrap"><div class="emo" style="width:104px;height:88px;border-radius:16px;background:var(--mint);display:grid;place-items:center;font-size:2.6rem;margin-bottom:8px">'+m.emo+foodImg(m.id,m.name)+'</div>'+btn+'</div></div>'}
+ (r?'<p style="font-weight:700;color:var(--g)">'+esc(r.name)+'</p>':'')+'</div><div class="addwrap"><div class="emo" style="width:120px;height:108px;border-radius:16px;background:var(--mint);display:grid;place-items:center;font-size:2.6rem;margin-bottom:8px"><span class="emoFb" aria-hidden="true">'+m.emo+'</span>'+foodImg(m.id,m.name)+'</div>'+btn+'</div></div>'}
 function bindDishBtns(scope){scope.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>addDish(b.dataset.r,b.dataset.inc,1));
  scope.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>addDish(cart.rest,b.dataset.dec,-1))}
 function addDish(restId,id,delta){
@@ -702,10 +704,10 @@ el('sortSel').addEventListener('change',stagger);
 new MutationObserver(()=>{if(!calm)el('cartbar').animate({scale:['1','1.04','1']},250)})
   .observe(el('cartbarText'),{childList:true});
 
-const CATS={"All": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Assamese_Veg_Thali.jpg/960px-Assamese_Veg_Thali.jpg", "Thali": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Assamese_Veg_Thali.jpg/960px-Assamese_Veg_Thali.jpg", "Biryani": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Chicken_biriyani-_My_cafe_restaurant_-_Meghalaya_DSC_009.jpg/960px-Chicken_biriyani-_My_cafe_restaurant_-_Meghalaya_DSC_009.jpg", "Momos": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Chicken_Momo-MB46.jpg/960px-Chicken_Momo-MB46.jpg", "Chinese": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Indian_Veg_Chowmein.jpg/960px-Indian_Veg_Chowmein.jpg", "Rolls": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Chicken-kathi-roll-recipe.jpg/960px-Chicken-kathi-roll-recipe.jpg", "Sweets": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Bengali_Sponge_Roshogolla_in_date_palm_jaggery_syrup.jpg/960px-Bengali_Sponge_Roshogolla_in_date_palm_jaggery_syrup.jpg", "Snacks": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Samosas%2C_snack_food_at_Wikipedia%27s_16th_Birthday_celebration_in_Chittagong_%2801%29.jpg/960px-Samosas%2C_snack_food_at_Wikipedia%27s_16th_Birthday_celebration_in_Chittagong_%2801%29.jpg"};
+const CATS={"All": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Chickentandoori.jpg", "Thali": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Indian_Thali_2.jpg/960px-Indian_Thali_2.jpg", "Biryani": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Chicken_biriyani-_My_cafe_restaurant_-_Meghalaya_DSC_009.jpg/960px-Chicken_biriyani-_My_cafe_restaurant_-_Meghalaya_DSC_009.jpg", "Momos": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Chicken_Momo-MB46.jpg/960px-Chicken_Momo-MB46.jpg", "Chinese": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Indian_Veg_Chowmein.jpg/960px-Indian_Veg_Chowmein.jpg", "Rolls": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Chicken-kathi-roll-recipe.jpg/960px-Chicken-kathi-roll-recipe.jpg", "Sweets": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Rasgulla_With_Rabdi.jpg/960px-Rasgulla_With_Rabdi.jpg", "Snacks": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Samosa_4.jpg/960px-Samosa_4.jpg"};
 renderCats=function(){
   el('catChips').innerHTML=Object.entries(CATS).map(([c,icon])=>
-    `<button class="cat${c===catFilter?' on':''}" data-cat="${c}" aria-pressed="${c===catFilter}"><i aria-hidden="true"><img src="${icon}" alt="" loading="lazy" onerror="this.remove()"></i>${c}</button>`).join('');
+    `<button class="cat${c===catFilter?' on':''}" data-cat="${c}" aria-pressed="${c===catFilter}"><i aria-hidden="true"><img src="${icon}" alt="" loading="lazy" width="72" height="72" onerror="this.remove()"></i>${c}</button>`).join('');
   el('catChips').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{catFilter=b.dataset.cat;renderCats();renderRests();stagger()});
 };
 
@@ -713,6 +715,15 @@ const open=openRest;
 openRest=async id=>{await open(id);go('rest')};
 el('backBtn').onclick=()=>go('home');
 el('cartbarBtn').onclick=()=>go('cart');
+if(el('hCartBtn'))el('hCartBtn').onclick=()=>go('cart');
+if(el('hTrackBtn'))el('hTrackBtn').onclick=e=>{e.preventDefault();go('orders')};
+if(el('trackBackBtn'))el('trackBackBtn').onclick=()=>go('home');
+if(el('clearFiltersBtn'))el('clearFiltersBtn').onclick=()=>{
+  el('q').value='';catFilter='All';
+  filters={rating:false,veg:false,fast:false,offer:false};
+  document.querySelectorAll('[data-f]').forEach(b=>b.classList.remove('on'));
+  el('sortSel').value='rating';renderCats();renderRests();stagger();
+};
 
 const ICONS={home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
   restaurants:'<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 3c-3 3-3 9 0 10v8"/>',
@@ -771,8 +782,10 @@ renderCart=function(){
   if(empty)el('browseBtn').onclick=()=>go('home');
   else el('moreBtn').onclick=()=>openRest(cart.rest);
 
-  el('freeBar').firstChild.textContent=t.del?`Add ${inr(299-t.sub)} more for free delivery`:'🎉 You’ve got free delivery';
-  el('freeBar').querySelector('i').style.width=(t.del?t.sub/299*100:100)+'%';
+  el('freeBar').firstChild.textContent=t.freeStore
+    ?`Free delivery included with ${rest?rest.name:'this kitchen'}`
+    :(t.del?`Add ${inr(299-t.sub)} more for free delivery`:'You’ve got free delivery');
+  el('freeBar').querySelector('i').style.width=(t.del?Math.min(100,t.sub/299*100):100)+'%';
 
   el('coupons').innerHTML=OFFERS.map(o=>{
     const on=promo&&promo.code===o.code,short=o.min-t.sub;
@@ -796,7 +809,11 @@ renderCart=function(){
     ${saved?`<p class="saved">You save ${inr(saved)} on this order</p>`:''}`;
 
   el('cartbar').classList.toggle('show',n>0);
+  document.body.classList.toggle('has-cartbar',n>0);
   el('cartbarText').textContent=n+' item'+(n>1?'s':'')+' · '+inr(t.total);
+  const hb=el('hCartBadge'),hbtn=el('hCartBtn');
+  if(hb){hb.textContent=n;hb.hidden=!n}
+  if(hbtn)hbtn.classList.toggle('has',n>0);
   cartTab.dataset.n=n||'';
   el('placeBtn').dataset.total=empty?'':' · '+inr(t.total);
 };
@@ -990,14 +1007,8 @@ if(calm)return;
 /* Header shadow on scroll */
 const hdr=document.querySelector('header');
 addEventListener('scroll',()=>hdr.classList.toggle('scrolled',scrollY>8),{passive:true});
-/* Floating food in hero */
-const hero=document.querySelector('.hero');
-if(hero){['🍛','🥟','🍜','🍮','🌯'].forEach((e,i)=>{
- const s=document.createElement('span');s.className='floatFood';s.textContent=e;s.setAttribute('aria-hidden','true');
- s.style.cssText=`right:${4+i*13}%;top:${8+(i%3)*26}%;font-size:${26+(i%3)*10}px;animation-delay:${i*.55}s`;
- hero.appendChild(s);});}
-/* Scroll reveal */
-const SEL='section>h2,.dish,.legal article,#partner .panel';
+/* Scroll reveal (legal & partner cards always remain crisp at 100% contrast) */
+const SEL='section>h2,.dish';
 if('IntersectionObserver' in window){
  const io=new IntersectionObserver(es=>{let d=0;es.forEach(en=>{
    if(en.isIntersecting){en.target.style.transitionDelay=(d++*60)+'ms';
@@ -1124,7 +1135,7 @@ if(ok)new MutationObserver(()=>{
 <div class="authOr">or</div>
 <div id="gBtnWrap"></div>
 <p class="gNote" id="gNote"></p>
-<button type="button" class="xBtn" id="xBtn"><svg width="22" height="22" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#0a7a45"/><text x="256" y="360" font-size="320" font-family="Arial" font-weight="700" fill="white" text-anchor="middle">J</text></svg>Continue with X</button>
+<button type="button" class="xBtn" id="xBtn"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Continue with X</button>
 <button type="button" class="fbBtn" id="fbBtn" disabled><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff"/><path fill="#1877f2" d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5Z"/></svg>Continue with Facebook</button>
 <p class="gNote" id="fbNote"></p>
 <p class="authGuest">You can also order as a guest, no account needed.</p>
@@ -1205,6 +1216,7 @@ function openAuth(){
 function closeAuth(){$a('authOverlay').classList.remove('open')}
 $a('authClose').onclick=closeAuth;
 $a('authOverlay').addEventListener('click',e=>{if(e.target===$a('authOverlay'))closeAuth()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAuth()});
 $a('tabLogin').onclick=()=>setMode('login');
 $a('tabSignup').onclick=()=>setMode('signup');
 
@@ -1335,6 +1347,179 @@ if(auth&&auth.token){
   else{auth=null;saveAuth();renderAuthUI()}
  }).catch(()=>{});
 }
+})();
+</script>
+<!-- Jaika Pro Zomato-grade polish layer -->
+<style id="jaika-pro-v1">
+/* 1. Single-row compact sticky header */
+header{background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-bottom:1px solid #e8e8e8}
+header.scrolled{box-shadow:0 4px 18px rgba(28,28,28,.08)}
+.hin{align-items:center!important;min-height:66px;padding:10px 0;gap:14px}
+.brandCol{flex-direction:row!important;align-items:center!important;gap:16px!important}
+.brand{font-size:1.5rem;letter-spacing:-.04em}
+.tile{border-radius:10px;background:var(--red)!important}
+button.loc{border-left:1px solid #e8e8e8!important;padding:4px 0 4px 14px!important;align-items:center!important;gap:6px;font-size:.88rem}
+.loc b{font-weight:600;color:#696969;font-size:.82rem}
+#locName{font-weight:700;color:#1c1c1c;max-width:170px}
+.hnav{align-items:center;gap:6px}
+.hnav a{font-weight:600;font-size:.92rem;color:#4a4a4a;padding:8px 12px;border-radius:8px}
+.hnav a:hover{background:#f8f8f8;color:#1c1c1c}
+.hcart{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #e0e0e0;color:#1c1c1c;padding:8px 14px;border-radius:8px;font-weight:700;font-size:.9rem;white-space:nowrap;transition:.15s}
+.hcart:hover{border-color:var(--red);color:var(--red)}
+.hcart.has{background:#fff2f3;border-color:var(--red);color:var(--red)}
+.hcartBadge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--red);color:#fff;font-size:.74rem;font-weight:800;display:inline-grid;place-items:center}
+.hcartBadge[hidden]{display:none}
+.authBtn{border-radius:8px!important;padding:9px 16px!important;font-weight:700!important;font-size:.9rem!important}
+@media(max-width:760px){
+  .hdesk{display:none!important}
+  .brandCol{gap:10px!important}
+  button.loc{padding-left:10px!important;font-size:.78rem}
+  .loc b{display:none!important}
+  #locName{max-width:130px}
+  .hin{min-height:58px}
+}
+
+/* 2. Clean photographic hero banner (zero colliding emojis) */
+.hero{
+  background:
+    linear-gradient(95deg,rgba(16,16,16,.86) 0%,rgba(16,16,16,.62) 52%,rgba(16,16,16,.24) 100%),
+    url("https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Butter_Chicken_%26_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg/960px-Butter_Chicken_%26_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg") center 48%/cover no-repeat!important;
+  color:#fff!important;
+  padding:46px 0 50px!important;
+  border-radius:0 0 24px 24px!important;
+  margin-bottom:6px;
+}
+.hero h1{color:#fff!important;font-size:clamp(1.75rem,4.6vw,2.75rem)!important;font-weight:800;letter-spacing:-.03em;line-height:1.12;margin-bottom:8px}
+.hero p{color:rgba(255,255,255,.88)!important;font-size:clamp(.95rem,1.8vw,1.08rem);max-width:560px;margin-bottom:20px}
+.searchbar{border:0!important;border-radius:12px!important;box-shadow:0 12px 32px rgba(0,0,0,.28)!important;max-width:680px!important;padding:4px}
+.searchbar input{padding:13px 16px!important;font-size:.96rem!important}
+.searchbar button{background:var(--red)!important;color:#fff!important;border-radius:9px!important;padding:0 24px!important;font-weight:700!important}
+.searchbar button:hover{background:#cb202d!important}
+@media(max-width:600px){
+  .hero{padding:30px 0 34px!important;border-radius:0 0 18px 18px!important}
+  .searchbar button{padding:0 16px!important;font-size:.9rem}
+}
+
+/* 3. Balanced 3-column desktop offers grid */
+@media(min-width:820px){
+  .offers{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;overflow:visible!important}
+  .offer{flex:unset!important;width:100%!important}
+}
+.offer{text-align:left;cursor:pointer;font:inherit;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.offer:hover{border-color:#f2b6bc!important;box-shadow:0 10px 24px rgba(28,28,28,.08)!important}
+.offer b{font-size:1.05rem;font-weight:800}
+.offer span{font-size:.86rem}
+.offer code{font-size:.8rem;margin-top:8px}
+
+/* 4. Category circles & spacing */
+#catChips{gap:20px!important;padding:6px 2px 12px!important}
+.cat{min-width:90px!important;gap:8px!important;font-size:.88rem}
+.cat i{width:88px!important;height:88px!important;box-shadow:0 3px 10px rgba(28,28,28,.07)}
+@media(max-width:600px){
+  #catChips{gap:14px!important}
+  .cat{min-width:74px!important}
+  .cat i{width:70px!important;height:70px!important}
+}
+
+/* 5. Sample preview note & scrollable mobile filter pills (fixes crushed labels!) */
+.sampleNote{display:inline-block;color:#6b6f7b;font-size:.78rem;background:#f6f7f9;border:1px solid #e8e8e8;padding:4px 10px;border-radius:99px;margin:-6px 0 14px}
+#filterChips{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:10px!important;padding:4px 1px 16px!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#filterChips::-webkit-scrollbar{display:none}
+#filterChips .chip,#filterChips select.sort{flex:0 0 auto!important;white-space:nowrap!important;height:38px;display:inline-flex;align-items:center;border-radius:8px!important;border:1px solid #cfcfcf!important;font-size:.86rem!important;font-weight:500!important;padding:0 14px!important;color:#4f5360;background:#fff}
+#filterChips .chip.on{background:#fff2f3!important;border-color:var(--red)!important;color:var(--red)!important;font-weight:700!important}
+
+/* 6. Zomato-style restaurant cards */
+.rgrid{gap:28px 22px!important}
+.rcard{padding:10px;margin:-10px;border-radius:16px!important;border:1px solid transparent!important;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease!important}
+.rcard:hover{background:#fff!important;border-color:#e8e8e8!important;box-shadow:0 12px 30px rgba(28,28,28,.10)!important;transform:translateY(-2px)!important}
+@media(max-width:600px){.rcard{padding:0;margin:0}.rcard:hover{border-color:transparent!important;box-shadow:none!important;transform:none!important}}
+.rimg{aspect-ratio:16/10;height:auto!important;border-radius:14px!important}
+.roffer{font-size:.84rem!important;font-weight:700!important;letter-spacing:.01em}
+.roffer.free{background:linear-gradient(transparent,rgba(20,90,45,.86))!important}
+.rbody h3{font-size:1.05rem!important;font-weight:700!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rmeta{font-size:.86rem!important;line-height:1.45}
+.rate{background:#24963f!important;border-radius:6px!important;font-size:.8rem!important;padding:3px 7px!important}
+
+/* 7. Uniform dish thumbnails & non-occluding cart bar */
+.addwrap{width:120px;flex:0 0 120px!important}
+.addwrap .emo{width:120px!important;height:108px!important;aspect-ratio:10/9;border-radius:14px!important;margin-bottom:0!important}
+.emoFb{opacity:.85}
+body.has-cartbar #restView,body.has-cartbar #homeView{padding-bottom:104px!important}
+@media(max-width:760px){body.has-cartbar #restView,body.has-cartbar #homeView{padding-bottom:148px!important}}
+.cartbar{bottom:20px!important;border-radius:12px!important}
+@media(max-width:760px){.cartbar{bottom:70px!important}}
+
+/* 8. Empty state, Track Order scroll offset, clean modal sizing */
+#rEmpty{background:#f8f8f8;border:1px dashed #cfcfcf;border-radius:16px;padding:42px 20px!important;margin-top:8px}
+#rEmpty b{display:block;font-size:1.12rem;color:#1c1c1c;margin-bottom:4px}
+#rEmpty p{color:#696969;font-size:.92rem;margin-bottom:16px}
+.clearFiltersBtn{background:var(--red);color:#fff;border:0;padding:10px 20px;border-radius:8px;font-weight:700;font-size:.9rem}
+.clearFiltersBtn:hover{background:#cb202d}
+#track,#cartPanel{scroll-margin-top:88px}
+.locOverlay{z-index:300!important}
+.authOverlay{z-index:310!important}
+.locSheet,.authSheet{max-height:92dvh!important;padding:18px 22px 20px!important}
+.authSheet .sub{margin-bottom:12px!important}
+.authTabs{margin-bottom:14px!important}
+.authField{margin-bottom:10px!important}
+.authField input,.authField textarea{padding:10px 12px!important}
+.authOr{margin:12px 0!important}
+.authGuest{margin-top:10px!important}
+@media(min-width:700px){.locSheet,.authSheet{overflow-y:auto;scrollbar-width:thin}}
+
+/* 9. Legal cards always crisp */
+.legal article{opacity:1!important;transform:none!important;background:#fff;transition:border-color .15s ease}
+.legal article:hover{border-color:#d8dbe2}
+#partner .panel{opacity:1!important;transform:none!important}
+
+/* 10. Zomato/Blinkit-grade Track Order page polish */
+#track{max-width:760px!important;margin:20px auto 40px!important;padding:24px!important;border-radius:20px!important;border:1px solid #e8e8e8!important;box-shadow:0 8px 28px rgba(28,28,28,.05)!important;background:#fff}
+#track h3{font-size:1.45rem!important;font-weight:800!important;letter-spacing:-.025em;margin-bottom:14px!important}
+#trackForm{display:flex!important;align-items:flex-end;gap:10px!important;flex-wrap:wrap}
+#trackForm .field{flex:1;min-width:210px}
+#trackForm .field label{font-size:.82rem;color:#696969;font-weight:600}
+#trackForm .field input{height:46px;padding:0 14px!important;border-radius:10px!important;font-weight:600;letter-spacing:.03em}
+#trackForm .btn{width:auto!important;height:46px;padding:0 26px!important;border-radius:10px!important;flex-shrink:0}
+@media(max-width:520px){#track{padding:18px!important}#trackForm .btn{width:100%!important}}
+.trackHero{background:linear-gradient(135deg,#1c1c1c 0%,#2b2b2f 100%)!important;box-shadow:0 14px 34px rgba(28,28,28,.22)!important;border-radius:18px!important;padding:22px 24px!important}
+.trackHero::after{display:none!important}
+.thId{background:rgba(255,255,255,.14)!important;letter-spacing:.04em}
+.thPill{background:#24963f!important;color:#fff!important;font-size:.84rem;padding:6px 13px!important}
+.thLive{background:rgba(255,255,255,.12)!important;font-size:.82rem!important}
+.segBar span{background:rgba(255,255,255,.24)!important;height:6px}
+.segBar span.on{background:var(--red)!important}
+.mapCard{border-radius:18px!important;padding:12px!important;border-color:#e8e8e8!important;box-shadow:0 4px 16px rgba(28,28,28,.04)}
+.mapArea{height:260px!important;border-radius:14px!important}
+@media(max-width:520px){.mapArea{height:220px!important}}
+.mapLabel{background:rgba(255,255,255,.94)!important;backdrop-filter:blur(6px);border:1px solid rgba(0,0,0,.06);font-size:.76rem!important;padding:5px 11px!important}
+.mapDist{background:#24963f!important;font-size:.76rem!important;box-shadow:0 4px 12px rgba(36,150,63,.35)}
+.routeMeta{align-items:center;gap:8px!important;margin-top:12px!important}
+.routeMeta span{background:#f6f7f9!important;color:#1c1c1c!important;font-size:.82rem!important;font-weight:700!important}
+.gmapBtn{background:#1c1c1c!important;color:#fff!important;box-shadow:none!important;font-size:.82rem!important;padding:7px 14px!important}
+.gmapBtn:hover{background:#333!important}
+.refreshBtn{border-color:#e0e0e0!important;font-size:.82rem!important;padding:6px 13px!important}
+.guyCard{background:#f8fbf9!important;border:1px solid #d2ebd9!important;box-shadow:none!important;border-radius:16px!important}
+.guyCard.wait{background:#f8f8f8!important;border-color:#e8e8e8!important}
+.guyCard .guyAvatar{background:#24963f!important}
+.guyCard.wait .guyAvatar{background:#1c1c1c!important}
+.tipCard,.sumCard,.instrCard,.stepsCard,.rateCard{border-radius:16px!important;border-color:#e8e8e8!important;padding:18px!important;box-shadow:0 2px 10px rgba(28,28,28,.025)}
+.tipRow button{border-radius:10px!important;font-size:.94rem!important;padding:11px 4px!important}
+.tipRow button.on{border-color:var(--red)!important;background:#fff2f3!important;color:var(--red)!important;transform:none!important}
+.instrRow input{border-radius:10px!important;height:44px;padding:0 12px!important}
+.instrRow button{border-radius:10px!important;height:44px}
+#trackResult .step:not(:last-child)::before{left:11.5px!important;top:36px!important;bottom:-8px!important;width:2px!important}
+#trackResult .step .dot{width:25px!important;height:25px!important}
+.trackEmpty{background:#f8f8f8;border:1px dashed #d5d8e0;border-radius:16px;padding:34px 20px!important;margin-top:16px}
+.trackEmpty h4{font-size:1.12rem;color:#1c1c1c;margin:6px 0 4px}
+.trackEmpty p{font-size:.9rem;margin-bottom:0}
+</style>
+<script>
+(()=>{
+  const q=document.getElementById('q');
+  if(q){
+    const syncPH=()=>{q.placeholder=innerWidth<=520?'Search dishes or kitchens…':'Search for restaurant, cuisine or a dish'};
+    syncPH();addEventListener('resize',syncPH,{passive:true});
+  }
 })();
 </script>
 <script src="fixes.js"></script>
