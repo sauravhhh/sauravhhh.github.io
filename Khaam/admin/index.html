@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Khaam Admin</title>
+<title>Jaika Admin</title>
 <link rel="icon" href="../icon.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6f7f6;color:#17211a}
@@ -49,7 +49,7 @@ button.downloadBtn{background:#0a7a45;color:#fff}
  #billPrint .small{font-size:11px}
 }
 </style></head><body>
-<header><h1>Khaam Admin</h1><p><span class="liveDot"></span><span id="liveText">Live orders, updating every 5 seconds</span> · <a href="../" style="color:#bff0d2">Open Khaam</a></p></header>
+<header><h1>Jaika Admin</h1><p><span class="liveDot"></span><span id="liveText">Live orders, updating every 5 seconds</span> · <a href="../" style="color:#bff0d2">Open Jaika</a></p></header>
 <div class="wrap">
 <div id="msg" class="msg hidden"></div>
 <div class="stats">
@@ -180,7 +180,7 @@ function printBill(id){const o=ordersById[id];if(!o){showMsg('Order not loaded y
  const when=new Date(o.placedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
  const rows=(o.itemLines||[]).map(i=>`<tr><td>${esc(i.name)}<br><span class="small">${i.qty} x Rs.${i.price}</span></td><td class="r">Rs.${i.price*i.qty}</td></tr>`).join('');
  $('billPrint').innerHTML=`
-  <div class="c"><div class="brand">KHAAM</div>
+  <div class="c"><div class="brand">JAIKA</div>
   <div class="rest">${esc(o.restaurant_name||o.restaurant_id||'')}</div>
   <div class="small">sauravhhh.com/Khaam</div></div>
   <div class="dash"></div>
@@ -209,7 +209,7 @@ function downloadBill(id){const o=ordersById[id];if(!o){showMsg('Order not loade
  const when=new Date(o.placedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
  const L=[]; // [kind,left,right]
  const wrap=(t,n)=>{const w=String(t||'').split(/\s+/),out=[];let s='';for(const x of w){if((s+' '+x).trim().length>n){if(s)out.push(s);s=x}else s=(s+' '+x).trim()}if(s)out.push(s);return out.length?out:['']};
- L.push(['brand','KHAAM']);L.push(['center',o.restaurant_name||o.restaurant_id||'']);L.push(['small','sauravhhh.com/Khaam']);L.push(['dash']);
+ L.push(['brand','JAIKA']);L.push(['center',o.restaurant_name||o.restaurant_id||'']);L.push(['small','sauravhhh.com/Khaam']);L.push(['dash']);
  L.push(['row','Order',o.id]);L.push(['row','Date',when]);L.push(['row','Status',STATUS[o.status]||o.status]);L.push(['row','Payment',o.pay||'']);L.push(['dash']);
  L.push(['bold',o.name||'']);L.push(['text',o.phone||'']);wrap(o.addr,38).forEach(s=>L.push(['text',s]));L.push(['dash']);
  L.push(['boldrow','Item','Amount']);
@@ -234,10 +234,10 @@ function downloadBill(id){const o=ordersById[id];if(!o){showMsg('Order not loade
   else{x.font=(k==='bold'?'800 ':'')+'23px "Courier New",monospace';x.textAlign='left';x.fillText(a,P,y)}
   y+=h}
  const done=blob=>{if(!blob){showMsg('Download failed. Try Print bill.','err');return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Khaam-bill-'+o.id+'.png';
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Jaika-bill-'+o.id+'.png';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  showMsg('Bill downloaded: Khaam-bill-'+o.id+'.png','ok')};
- if(c.toBlob)c.toBlob(done,'image/png');else{const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='Khaam-bill-'+o.id+'.png';a.click()}}
+  showMsg('Bill downloaded: Jaika-bill-'+o.id+'.png','ok')};
+ if(c.toBlob)c.toBlob(done,'image/png');else{const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='Jaika-bill-'+o.id+'.png';a.click()}}
 async function loadRests(){try{const d=await api('/admin/restaurants');restaurants=d.restaurants;
  $('rests').innerHTML=restaurants.map(r=>`<div class="card"><div class="row"><div><b>${esc(r.emo)} ${esc(r.name)}</b>
   <div class="muted">${esc(r.cuisine)} · ${esc(r.area)} · ★ ${r.rating} · ${r.time} min · ${r.dist} km · ₹${r.cost} for two</div>
