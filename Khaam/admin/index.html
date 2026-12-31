@@ -29,6 +29,24 @@ label{font-size:13px;font-weight:600}.grid{display:grid;grid-template-columns:1f
 .err{background:#fde8e8}.ok{background:#e8f5ec}
 a{color:#0a7a45;font-weight:700;text-decoration:none}
 .liveDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2ecc71;margin-right:6px}
+button.printBtn{background:#17211a;color:#fff}
+#billPrint{display:none}
+@media print{
+ @page{size:80mm auto;margin:3mm}
+ html,body{background:#fff;margin:0;padding:0}
+ body>*{display:none!important}
+ #billPrint{display:block!important;width:74mm;margin:0 auto;color:#000;
+  font-family:"Courier New",monospace;font-size:12px;line-height:1.35}
+ #billPrint .c{text-align:center}
+ #billPrint .brand{font-size:24px;font-weight:800;letter-spacing:3px}
+ #billPrint .rest{font-size:14px;font-weight:700}
+ #billPrint .dash{border-top:1px dashed #000;margin:6px 0}
+ #billPrint table{width:100%;border-collapse:collapse;font-size:12px}
+ #billPrint td{padding:2px 0;vertical-align:top}
+ #billPrint .r{text-align:right;white-space:nowrap}
+ #billPrint .tot{font-size:16px;font-weight:800}
+ #billPrint .small{font-size:11px}
+}
 </style></head><body>
 <header><h1>Khaam Admin</h1><p><span class="liveDot"></span><span id="liveText">Live orders, updating every 5 seconds</span> · <a href="../" style="color:#bff0d2">Open Khaam</a></p></header>
 <div class="wrap">
@@ -107,11 +125,12 @@ a{color:#0a7a45;font-weight:700;text-decoration:none}
  <div id="menu"></div>
 </section>
 </div>
+<div id="billPrint" aria-hidden="true"></div>
 <script>
 const API='https://khaam-api.saurabhh.workers.dev';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let statusFilter='',knownIds=new Set(),firstLoad=true,restaurants=[],menuItems=[];
+let statusFilter='',knownIds=new Set(),firstLoad=true,restaurants=[],menuItems=[],ordersById={};
 $('adminKey').value=localStorage.getItem('khaamAdminKey')||'';
 function headers(){const k=localStorage.getItem('khaamAdminKey');return k?{'Content-Type':'application/json','x-admin-key':k}:{'Content-Type':'application/json'}}
 async function api(path,opts={}){const r=await fetch(API+path,{...opts,headers:{...headers(),...(opts.headers||{})}});
@@ -132,6 +151,7 @@ async function loadStats(){try{const d=await api('/admin/stats');
  }catch(e){$('keyNote').textContent=e.message}}
 async function loadOrders(){try{
  const d=await api('/admin/orders?limit=50'+(statusFilter!==''?'&status='+statusFilter:''));
+ ordersById={};d.orders.forEach(o=>ordersById[o.id]=o);
  let newCount=0;
  $('orders').innerHTML=d.orders.length?d.orders.map(o=>{
   const isNew=!firstLoad&&!knownIds.has(o.id);if(isNew)newCount++;
@@ -145,7 +165,8 @@ async function loadOrders(){try{
    <div style="margin-top:8px"><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>
    <div class="muted">${esc(o.addr)}</div></div>
    ${o.stars?`<div class="muted">Customer rating: ${'★'.repeat(o.stars)} ${esc(o.review||'')}</div>`:''}
-   <div class="statusBtns">${STATUS.map((s,i)=>`<button class="small ${o.status===i?'on':''}" onclick="setStatus('${o.id}',${i})">${s}</button>`).join('')}</div></div>`}).join('')
+   <div class="statusBtns">${STATUS.map((s,i)=>`<button class="small ${o.status===i?'on':''}" onclick="setStatus('${o.id}',${i})">${s}</button>`).join('')}
+   <button class="small printBtn" onclick="printBill('${o.id}')">🖨 Print bill</button></div></div>`}).join('')
   :'<div class="card">No orders yet.</div>';
  if(newCount>0){showMsg(newCount+' new order received!','ok');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
  knownIds=new Set(d.orders.map(o=>o.id));firstLoad=false;
@@ -153,6 +174,35 @@ async function loadOrders(){try{
  }catch(e){$('orders').innerHTML='<div class="card">Could not load orders: '+esc(e.message)+'</div>'}}
 async function setStatus(id,st){try{await api('/admin/orders/'+id+'/status',{method:'POST',body:JSON.stringify({status:st})});
  showMsg(id+' → '+STATUS[st],'ok');loadOrders();loadStats()}catch(e){showMsg(e.message,'err')}}
+function printBill(id){const o=ordersById[id];if(!o){showMsg('Order not loaded yet.','err');return}
+ const when=new Date(o.placedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+ const rows=(o.itemLines||[]).map(i=>`<tr><td>${esc(i.name)}<br><span class="small">${i.qty} x Rs.${i.price}</span></td><td class="r">Rs.${i.price*i.qty}</td></tr>`).join('');
+ $('billPrint').innerHTML=`
+  <div class="c"><div class="brand">KHAAM</div>
+  <div class="rest">${esc(o.restaurant_name||o.restaurant_id||'')}</div>
+  <div class="small">sauravhhh.com/Khaam</div></div>
+  <div class="dash"></div>
+  <table>
+   <tr><td>Order</td><td class="r"><b>${esc(o.id)}</b></td></tr>
+   <tr><td>Date</td><td class="r">${esc(when)}</td></tr>
+   <tr><td>Status</td><td class="r">${esc(STATUS[o.status]||o.status)}</td></tr>
+   <tr><td>Payment</td><td class="r">${esc(o.pay||'')}</td></tr>
+  </table>
+  <div class="dash"></div>
+  <div><b>${esc(o.name||'')}</b><br>${esc(o.phone||'')}<br>${esc(o.addr||'')}</div>
+  <div class="dash"></div>
+  <table><tr><td><b>Item</b></td><td class="r"><b>Amount</b></td></tr>${rows}</table>
+  <div class="dash"></div>
+  <table>
+   <tr><td>Subtotal</td><td class="r">Rs.${o.subtotal||0}</td></tr>
+   ${o.discount?`<tr><td>Discount${o.promo?' ('+esc(o.promo)+')':''}</td><td class="r">-Rs.${o.discount}</td></tr>`:''}
+   <tr><td>Delivery</td><td class="r">${o.delivery?'Rs.'+o.delivery:'FREE'}</td></tr>
+  </table>
+  <div class="dash"></div>
+  <table><tr class="tot"><td>TOTAL</td><td class="r">Rs.${o.total}</td></tr></table>
+  <div class="dash"></div>
+  <div class="c">Thank you!<br><span class="small">Please visit again</span></div>`;
+ window.print()}
 async function loadRests(){try{const d=await api('/admin/restaurants');restaurants=d.restaurants;
  $('rests').innerHTML=restaurants.map(r=>`<div class="card"><div class="row"><div><b>${esc(r.emo)} ${esc(r.name)}</b>
   <div class="muted">${esc(r.cuisine)} · ${esc(r.area)} · ★ ${r.rating} · ${r.time} min · ${r.dist} km · ₹${r.cost} for two</div>
