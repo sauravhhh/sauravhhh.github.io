@@ -258,4 +258,16 @@ $('cartbarBtn').onclick=()=>$('cartPanel').scrollIntoView({behavior:'smooth'});
 renderOffers();renderCart();loadData();
 try{const last=JSON.parse(localStorage.getItem('khaam_orders')||'[]')[0];if(last){$('tid').value=last.id;renderTrack(last)}}catch(e){}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script><nav class="tabbar"><button data-tab="home" class="on">Home</button><button data-tab="restaurants">Restaurants</button><button data-tab="cart">Cart</button><button data-tab="orders">Orders</button></nav>
+<style>.tabbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e7e5;display:flex;z-index:50}.tabbar button{flex:1;padding:14px 4px;background:none;border:0;font-weight:700;color:#555}.tabbar button.on{color:#0a7a45}body{padding-bottom:64px}</style>
+<script>
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tabbar button').forEach(x=>x.classList.toggle('on',x===b));
+ const t=b.dataset.tab;
+ const show=(id,on)=>{const e=document.getElementById(id);if(e)e.style.display=on?'':'none'};
+ if(t==='home'){show('homeView',1);show('cartPanel',0);show('track',0);window.scrollTo(0,0)}
+ if(t==='restaurants'){show('homeView',1);show('cartPanel',0);show('track',0);document.querySelector('#homeView section:last-of-type')?.scrollIntoView()}
+ if(t==='cart'){show('cartPanel',1);document.getElementById('cartPanel').scrollIntoView()}
+ if(t==='orders'){show('track',1);document.getElementById('track').scrollIntoView()}
+});
 </script></body></html>
