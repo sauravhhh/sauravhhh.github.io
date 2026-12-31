@@ -30,6 +30,7 @@ label{font-size:13px;font-weight:600}.grid{display:grid;grid-template-columns:1f
 a{color:#0a7a45;font-weight:700;text-decoration:none}
 .liveDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2ecc71;margin-right:6px}
 button.printBtn{background:#17211a;color:#fff}
+button.downloadBtn{background:#0a7a45;color:#fff}
 #billPrint{display:none}
 @media print{
  @page{size:80mm auto;margin:3mm}
@@ -166,7 +167,8 @@ async function loadOrders(){try{
    <div class="muted">${esc(o.addr)}</div></div>
    ${o.stars?`<div class="muted">Customer rating: ${'★'.repeat(o.stars)} ${esc(o.review||'')}</div>`:''}
    <div class="statusBtns">${STATUS.map((s,i)=>`<button class="small ${o.status===i?'on':''}" onclick="setStatus('${o.id}',${i})">${s}</button>`).join('')}
-   <button class="small printBtn" onclick="printBill('${o.id}')">🖨 Print bill</button></div></div>`}).join('')
+   <button class="small printBtn" onclick="printBill('${o.id}')">🖨 Print bill</button>
+   <button class="small downloadBtn" onclick="downloadBill('${o.id}')">⬇ Download bill</button></div></div>`}).join('')
   :'<div class="card">No orders yet.</div>';
  if(newCount>0){showMsg(newCount+' new order received!','ok');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
  knownIds=new Set(d.orders.map(o=>o.id));firstLoad=false;
@@ -203,6 +205,39 @@ function printBill(id){const o=ordersById[id];if(!o){showMsg('Order not loaded y
   <div class="dash"></div>
   <div class="c">Thank you!<br><span class="small">Please visit again</span></div>`;
  window.print()}
+function downloadBill(id){const o=ordersById[id];if(!o){showMsg('Order not loaded yet.','err');return}
+ const when=new Date(o.placedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+ const L=[]; // [kind,left,right]
+ const wrap=(t,n)=>{const w=String(t||'').split(/\s+/),out=[];let s='';for(const x of w){if((s+' '+x).trim().length>n){if(s)out.push(s);s=x}else s=(s+' '+x).trim()}if(s)out.push(s);return out.length?out:['']};
+ L.push(['brand','KHAAM']);L.push(['center',o.restaurant_name||o.restaurant_id||'']);L.push(['small','sauravhhh.com/Khaam']);L.push(['dash']);
+ L.push(['row','Order',o.id]);L.push(['row','Date',when]);L.push(['row','Status',STATUS[o.status]||o.status]);L.push(['row','Payment',o.pay||'']);L.push(['dash']);
+ L.push(['bold',o.name||'']);L.push(['text',o.phone||'']);wrap(o.addr,38).forEach(s=>L.push(['text',s]));L.push(['dash']);
+ L.push(['boldrow','Item','Amount']);
+ (o.itemLines||[]).forEach(i=>{wrap(i.name,28).forEach((s,j)=>L.push(j===0?['row',s,'Rs.'+(i.price*i.qty)]:['text',s]));L.push(['small','  '+i.qty+' x Rs.'+i.price])});
+ L.push(['dash']);L.push(['row','Subtotal','Rs.'+(o.subtotal||0)]);
+ if(o.discount)L.push(['row','Discount'+(o.promo?' ('+o.promo+')':''),'-Rs.'+o.discount]);
+ L.push(['row','Delivery',o.delivery?'Rs.'+o.delivery:'FREE']);L.push(['dash']);
+ L.push(['total','TOTAL','Rs.'+o.total]);L.push(['dash']);
+ L.push(['center','Thank you!']);L.push(['small','Please visit again']);
+ const W=640,P=36,lh={brand:56,center:30,small:26,text:30,bold:32,row:30,boldrow:32,total:44,dash:22};
+ const H=P*2+L.reduce((a,l)=>a+(lh[l[0]]||30),0);
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.textBaseline='top';
+ let y=P;
+ for(const[k,a,b]of L){const h=lh[k]||30;
+  if(k==='dash'){x.save();x.setLineDash([6,6]);x.strokeStyle='#000';x.beginPath();x.moveTo(P,y+h/2);x.lineTo(W-P,y+h/2);x.stroke();x.restore()}
+  else if(k==='brand'){x.font='800 44px "Courier New",monospace';x.textAlign='center';x.fillText(a,W/2,y)}
+  else if(k==='center'){x.font='700 24px "Courier New",monospace';x.textAlign='center';x.fillText(a,W/2,y)}
+  else if(k==='small'){x.font='20px "Courier New",monospace';x.textAlign=a&&a.startsWith('  ')?'left':'center';x.fillText(a,a&&a.startsWith('  ')?P:W/2,y)}
+  else if(k==='total'){x.font='800 34px "Courier New",monospace';x.textAlign='left';x.fillText(a,P,y);x.textAlign='right';x.fillText(b,W-P,y)}
+  else if(k==='row'||k==='boldrow'){x.font=(k==='boldrow'?'800 ':'')+'23px "Courier New",monospace';x.textAlign='left';x.fillText(a,P,y);x.textAlign='right';x.fillText(b??'',W-P,y)}
+  else{x.font=(k==='bold'?'800 ':'')+'23px "Courier New",monospace';x.textAlign='left';x.fillText(a,P,y)}
+  y+=h}
+ const done=blob=>{if(!blob){showMsg('Download failed. Try Print bill.','err');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Khaam-bill-'+o.id+'.png';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  showMsg('Bill downloaded: Khaam-bill-'+o.id+'.png','ok')};
+ if(c.toBlob)c.toBlob(done,'image/png');else{const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='Khaam-bill-'+o.id+'.png';a.click()}}
 async function loadRests(){try{const d=await api('/admin/restaurants');restaurants=d.restaurants;
  $('rests').innerHTML=restaurants.map(r=>`<div class="card"><div class="row"><div><b>${esc(r.emo)} ${esc(r.name)}</b>
   <div class="muted">${esc(r.cuisine)} · ${esc(r.area)} · ★ ${r.rating} · ${r.time} min · ${r.dist} km · ₹${r.cost} for two</div>
