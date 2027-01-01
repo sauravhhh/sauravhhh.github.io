@@ -23,7 +23,7 @@
 
   // 4. Fuller privacy text.
   const p = document.querySelector('#privacy p');
-  if (p) p.textContent = 'Jaika collects your name, mobile number, delivery address and order details to deliver food. If you create an account or sign in with X, we also keep your account details. Some data, such as your cart, recent orders and sign-in session, is stored in your browser. Order tracking sends the delivery address to Google Maps to show the route. We do not sell personal data. Contact mail@sauravhhh.com.';
+  if (p) p.textContent = 'Jaika collects your name, mobile number, delivery address and order details to deliver food. If you create an account or sign in with X or GitHub, we also keep your account details. Some data, such as your cart, recent orders and sign-in session, is stored in your browser. Order tracking sends the delivery address to Google Maps to show the route. We do not sell personal data. Contact mail@sauravhhh.com.';
 
   // 5. Label sample listings cleanly.
   if (SAMPLE_DATA && $('restHeading')) {
