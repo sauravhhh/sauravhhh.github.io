@@ -1103,8 +1103,6 @@ if(ok)new MutationObserver(()=>{
 .fbBtn:active{transform:scale(.98)}
 .fbBtn:disabled{opacity:.55;cursor:default}
 #gBtnWrap{display:flex;justify-content:center}
-.otpBtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:var(--red);border:1.5px solid var(--red);font:inherit;font-weight:800;padding:12px;border-radius:12px;cursor:pointer;margin-top:10px}
-.otpBtn:active{transform:scale(.98)}.otpBtn:disabled{opacity:.55;cursor:default}
 .otpBox{margin-top:14px;background:#fff5f6;border:1px solid #f6d7da;border-radius:14px;padding:16px}
 .otpBox h4{margin:0 0 6px;font-size:1rem}.otpBox p{margin:0 0 12px;color:var(--mut);font-size:.9rem;line-height:1.55}
 .otpCode{width:100%;font:inherit;font-size:1.5rem;font-weight:800;letter-spacing:8px;text-align:center;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
@@ -1123,48 +1121,58 @@ if(ok)new MutationObserver(()=>{
 .signOut{width:100%;background:#fff;color:#b3261e;border:1.5px solid #f0c9c6;font:inherit;font-weight:800;padding:13px;border-radius:12px;margin-top:18px;cursor:pointer}
 .checkoutAuth{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff5f6;border:1px solid #f6d7da;border-radius:12px;padding:11px 14px;margin-bottom:14px;font-size:.9rem;font-weight:650}
 .checkoutAuth button{background:var(--red);color:#fff;border:0;font:inherit;font-weight:800;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.authSheet{background:#fff}
+.authLogo{font-size:1.7rem;font-weight:850;letter-spacing:-.5px;color:var(--red);margin-bottom:2px}
+.authSheet h3{font-size:1.25rem}
+.authField input{padding:15px 16px;font-size:1rem;border-radius:14px}
+.authMain{padding:16px;font-size:1.02rem;border-radius:14px}
+.authSmall{display:flex;gap:10px;margin-top:12px}
+.authSmall button{flex:1;background:#fff;border:1.5px solid var(--line);font:inherit;font-weight:700;font-size:.92rem;padding:12px 8px;border-radius:12px;cursor:pointer;color:var(--ink)}
+.authSmall button:active{transform:scale(.98)}
+.authLink{display:block;width:100%;background:none;border:0;font:inherit;font-weight:700;color:var(--red);padding:12px;cursor:pointer}
+.codeBox{margin-top:16px}
+.codeBox p{margin:0 0 12px;color:var(--mut);font-size:.92rem;line-height:1.55}
 @media(prefers-reduced-motion:reduce){.authOverlay.open,.authOverlay.open .authSheet{animation:none!important}}
 </style>
 <div class="authOverlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
 <div class="authSheet">
 <button class="locClose" id="authClose" type="button" aria-label="Close">✕</button>
 <div id="authFormView">
-<h3 id="authTitle">Welcome to Jaika</h3>
-<p class="sub">Sign in for faster checkout and your order history.</p>
+<div class="authLogo">Jaika</div>
+<h3 id="authTitle">Welcome</h3>
+<p class="sub" id="authSub">Create your account first. Then sign in with the link we email you.</p>
 <div class="authTabs" role="tablist">
-<button type="button" id="tabLogin" class="on">Sign in</button>
 <button type="button" id="tabSignup">Create account</button>
+<button type="button" id="tabLogin" class="on">Sign in</button>
 </div>
 <form id="authForm" novalidate>
 <div class="authField" id="fName" style="display:none"><label for="aName">Full name</label><input id="aName" autocomplete="name" placeholder="Your name"></div>
 <div class="authField"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
-<div class="authField" id="fPhone" style="display:none"><label for="aPhone">Mobile number <span style="color:var(--mut);font-weight:500">(for delivery)</span></label><input id="aPhone" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile"></div>
-<div class="authField"><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
+<div class="authField" id="fPhone" style="display:none"><label for="aPhone">Mobile number <span style="color:var(--mut);font-weight:500">(for delivery, optional)</span></label><input id="aPhone" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile"></div>
+<div class="authField" id="fPass" style="display:none"><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
 <p class="authMsg" id="authMsg"></p>
-<button class="authMain" id="authSubmit" type="submit">Sign in</button>
+<button class="authMain" id="authSubmit" type="submit">Continue</button>
 </form>
-<div class="authOr">or</div>
-<div id="gBtnWrap"></div>
-<p class="gNote" id="gNote"></p>
-<button type="button" class="xBtn" id="xBtn"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Continue with X</button>
-<button type="button" class="ghBtn" id="ghBtn"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12z"/></svg>Continue with GitHub</button>
-<button type="button" class="otpBtn" id="otpBtn">Sign in with email OTP</button>
-<div class="otpBox" id="otpBox" style="display:none">
-<h4>Email code sign-in</h4>
-<p id="otpHelp">Enter your email above, then tap Send code. We will email you a 6-digit code, valid for 5 minutes. No password needed.</p>
-<button type="button" class="authMain" id="otpSend">Send code</button>
-<div id="otpVerifyWrap" style="display:none;margin-top:14px">
+<div class="codeBox" id="otpBox" style="display:none">
+<p id="otpHelp"></p>
 <label for="otpCode" style="display:block;font-weight:650;font-size:.9rem;margin-bottom:6px">6-digit code</label>
 <input class="otpCode" id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------">
 <div class="otpRow">
-<button type="button" class="authMain" id="otpVerify">Verify &amp; sign in</button>
+<button type="button" class="authMain" id="otpVerify">Sign in</button>
 <button type="button" class="otpResend" id="otpResend" disabled>Resend</button>
 </div>
 </div>
+<button type="button" class="authLink" id="passToggle">Sign in with password</button>
+<div class="authOr">or</div>
+<div id="gBtnWrap"></div>
+<p class="gNote" id="gNote"></p>
+<div class="authSmall">
+<button type="button" id="xBtn">Continue with X</button>
+<button type="button" id="ghBtn">Continue with GitHub</button>
 </div>
-<button type="button" class="fbBtn" id="fbBtn" disabled><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff"/><path fill="#1877f2" d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5Z"/></svg>Continue with Facebook</button>
+<button type="button" class="fbBtn" id="fbBtn" disabled>Continue with Facebook</button>
 <p class="gNote" id="fbNote"></p>
-<p class="authGuest">You can also order as a guest, no account needed.</p>
+<p class="authGuest">You can also order as a guest.</p>
 </div>
 <div id="authProfileView" style="display:none">
 <div class="profHead"><div class="profAva" id="profAva">J</div>
@@ -1185,7 +1193,7 @@ const FB_APP_ID=''; /* ← paste Facebook App ID here to enable Facebook sign-in
 const $a=id=>document.getElementById(id);
 const escA=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let auth=null;try{auth=JSON.parse(localStorage.getItem('jaika_auth')||'null')}catch(e){}
-let mode='login';
+let mode='login',usePassword=false;
 
 /* Attach session token to Jaika API calls (orders get linked to the account) */
 const prevFetch=window.fetch.bind(window);
@@ -1222,12 +1230,17 @@ function renderAuthUI(){
  prefill();
 }
 function setMode(m){
- mode=m;
+ mode=m;usePassword=false;
  $a('tabLogin').classList.toggle('on',m==='login');
  $a('tabSignup').classList.toggle('on',m==='signup');
  $a('fName').style.display=m==='signup'?'':'none';
  $a('fPhone').style.display=m==='signup'?'':'none';
- $a('authSubmit').textContent=m==='signup'?'Create account':'Sign in';
+ $a('fPass').style.display=m==='signup'?'':'none';
+ $a('otpBox').style.display='none';
+ $a('passToggle').style.display=m==='login'?'':'none';
+ $a('passToggle').textContent='Sign in with password';
+ $a('authSubmit').textContent=m==='signup'?'Create account':'Continue';
+ $a('authSub').textContent=m==='signup'?'Create your account first. Then sign in with the link we email you.':'Enter your email. We will send you a sign-in link and code.';
  $a('aPass').autocomplete=m==='signup'?'new-password':'current-password';
  msg('');
 }
@@ -1249,7 +1262,7 @@ $a('tabSignup').onclick=()=>setMode('signup');
 async function authCall(path,body){
  const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const d=await r.json().catch(()=>({}));
- if(!r.ok)throw new Error(d.error||'Something went wrong. Try again.');
+ if(!r.ok){const e=new Error(d.error||'Something went wrong. Try again.');e.code=d.code;throw e}
  return d;
 }
 function signedIn(d){
@@ -1259,6 +1272,7 @@ $a('authForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const email=$a('aEmail').value.trim(),pass=$a('aPass').value;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg('Enter a valid email address');return}
+ if(mode==='login'&&!usePassword){otpRequest();return}
  if(pass.length<6){msg('Password must be at least 6 characters');return}
  const sub=$a('authSubmit');sub.disabled=true;msg('');
  try{
@@ -1266,50 +1280,57 @@ $a('authForm').addEventListener('submit',async e=>{
    const name=$a('aName').value.trim(),phone=$a('aPhone').value.trim();
    if(name.length<3)throw new Error('Enter your full name');
    if(phone&&!/^[6-9]\d{9}$/.test(phone))throw new Error('Enter a valid 10-digit mobile number');
-   signedIn(await authCall('/auth/signup',{name,email,phone,password:pass}));
+   await authCall('/auth/signup',{name,email,phone,password:pass});
+   setMode('login');$a('aEmail').value=email;
+   msg('Account created. Now tap Continue to sign in.',true);
   }else{
    signedIn(await authCall('/auth/login',{email,password:pass}));
   }
  }catch(err){msg(err.message)}
  sub.disabled=false;
 });
+$a('passToggle').onclick=()=>{
+ usePassword=!usePassword;
+ $a('fPass').style.display=usePassword?'':'none';
+ $a('otpBox').style.display='none';
+ $a('authSubmit').textContent=usePassword?'Sign in':'Continue';
+ $a('passToggle').textContent=usePassword?'Sign in with email link':'Sign in with password';
+ msg('');if(usePassword)$a('aPass').focus();
+};
 
 
-/* Email OTP sign-in */
+/* Email sign-in link + code */
 let otpTimer=null;
 function otpMsg(t,ok){msg(t,ok)}
 function otpCountdown(sec){
  const btn=$a('otpResend');clearInterval(otpTimer);
  let left=sec;btn.disabled=true;btn.textContent='Resend in '+left+'s';
- otpTimer=setInterval(()=>{left--;if(left<=0){clearInterval(otpTimer);btn.disabled=false;btn.textContent='Resend code'}
+ otpTimer=setInterval(()=>{left--;if(left<=0){clearInterval(otpTimer);btn.disabled=false;btn.textContent='Resend email'}
   else btn.textContent='Resend in '+left+'s'},1000);
 }
 async function otpRequest(){
  const email=$a('aEmail').value.trim();
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){otpMsg('Enter your email above first');$a('aEmail').focus();return}
- const send=$a('otpSend');send.disabled=true;otpMsg('');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){otpMsg('Enter your email first');$a('aEmail').focus();return}
+ const send=$a('authSubmit');send.disabled=true;otpMsg('');
  try{
-  await authCall('/auth/otp/request',{email,name:$a('aName')?$a('aName').value.trim():'',return_url:location.origin+location.pathname});
-  $a('otpVerifyWrap').style.display='';
-  $a('otpHelp').textContent='Code and sign-in link sent to '+email+'. Enter the code below within 5 minutes, or tap the link in the email.';
-  otpMsg('Code sent. Check your email.',true);otpCountdown(60);
+  await authCall('/auth/otp/request',{email,return_url:location.origin+location.pathname});
+  $a('otpBox').style.display='';
+  $a('otpHelp').textContent='We sent a sign-in link and code to '+email+'. Tap the link in the email, or enter the code here.';
+  otpMsg('Email sent. Check your inbox.',true);otpCountdown(60);
   setTimeout(()=> $a('otpCode').focus(),50);
- }catch(err){otpMsg(err.message)}
+ }catch(err){
+  if(err.code==='create_account_first'){setMode('signup');$a('aEmail').value=email;msg('Create account first, then sign in.');$a('aName').focus()}
+  else otpMsg(err.message);
+ }
  send.disabled=false;
 }
-$a('otpBtn').onclick=()=>{
- const box=$a('otpBox');const open=box.style.display==='none';
- box.style.display=open?'':'none';
- if(open){$a('aEmail').focus();box.scrollIntoView({behavior:'smooth',block:'nearest'})}
-};
-$a('otpSend').onclick=otpRequest;
 $a('otpResend').onclick=otpRequest;
 $a('otpVerify').onclick=async()=>{
  const email=$a('aEmail').value.trim(),code=$a('otpCode').value.trim();
  if(!/^\d{6}$/.test(code)){otpMsg('Enter the 6-digit code from your email');return}
  const btn=$a('otpVerify');btn.disabled=true;otpMsg('');
- try{signedIn(await authCall('/auth/otp/verify',{email,code,name:$a('aName')?$a('aName').value.trim():''}))}
- catch(err){otpMsg(err.message)}
+ try{signedIn(await authCall('/auth/otp/verify',{email,code}))}
+ catch(err){if(err.code==='create_account_first'){setMode('signup');$a('aEmail').value=email;msg('Create account first, then sign in.')}else otpMsg(err.message)}
  btn.disabled=false;
 };
 $a('otpCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$a('otpVerify').click()}});
