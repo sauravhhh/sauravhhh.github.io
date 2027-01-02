@@ -1089,7 +1089,7 @@ if(ok)new MutationObserver(()=>{
 .authMain{width:100%;background:var(--red);color:#fff;border:0;font:inherit;font-weight:800;padding:14px;border-radius:12px;cursor:pointer}
 .authMain:disabled{opacity:.6}
 .authMsg{min-height:1.25em;font-size:.9rem;font-weight:650;margin:10px 0}
-.authMsg.err{color:#b3261e}.authMsg.ok{color:var(--ok,#1f7a3f)}
+.authMsg.err{display:block;color:#b3261e;background:#fdecea;border:1px solid #f5c6c2;border-radius:12px;padding:12px 14px}.authMsg.ok{display:block;color:var(--ok,#1f7a3f);background:#e7f6ec;border:1px solid #bfe6cb;border-radius:12px;padding:12px 14px}
 .authOr{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:.85rem;margin:16px 0}
 .authOr::before,.authOr::after{content:"";flex:1;border-top:1px solid var(--line)}
 .gBtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1.5px solid var(--line);font:inherit;font-weight:700;padding:12px;border-radius:12px;cursor:pointer}
@@ -1245,7 +1245,7 @@ function setMode(m){
  $a('aPass').autocomplete=m==='signup'?'new-password':'current-password';
  msg('');
 }
-function msg(t,ok){const m=$a('authMsg');m.textContent=t||'';m.className='authMsg '+(t?(ok?'ok':'err'):'')}
+function msg(t,ok){const m=$a('authMsg');m.textContent=t||'';m.className='authMsg '+(t?(ok?'ok':'err'):'');if(t)m.scrollIntoView({block:'center',behavior:'smooth'})}
 function openAuth(){
  const u=auth&&auth.user;
  $a('authFormView').style.display=u?'none':'';
@@ -1281,13 +1281,16 @@ $a('authForm').addEventListener('submit',async e=>{
    const name=$a('aName').value.trim(),phone=$a('aPhone').value.trim();
    if(name.length<3)throw new Error('Enter your full name');
    if(phone&&!/^[6-9]\d{9}$/.test(phone))throw new Error('Enter a valid 10-digit mobile number');
-   await authCall('/auth/signup',{name,email,phone,password:pass});
-   setMode('login');$a('aEmail').value=email;
-   msg('Account created. Now tap Continue to sign in.',true);
+   const d=await authCall('/auth/signup',{name,email,phone,password:pass});
+   signedIn(d);openAuth();
+   const pm=$a('profMsg');pm.textContent='Account created. You are signed in.';pm.className='authMsg ok';pm.scrollIntoView({block:'center',behavior:'smooth'});
   }else{
    signedIn(await authCall('/auth/login',{email,password:pass}));
   }
- }catch(err){msg(err.message)}
+ }catch(err){
+  if(mode==='signup'&&/already exists/i.test(err.message||'')){setMode('login');$a('aEmail').value=email;msg('Account already exists. Tap Continue to sign in.')}
+  else msg(err.message);
+ }
  sub.disabled=false;
 });
 $a('passToggle').onclick=()=>{
